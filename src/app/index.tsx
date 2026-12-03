@@ -71,7 +71,7 @@ export default function ParticipantsScreen() {
             <ParticipantForm editing={editing} onSubmit={onSubmit} onCancelEdit={() => setEditing(null)} />
 
             <View style={styles.tableHeader}>
-              <Text style={styles.sectionTitle}>Participants in the tambiolo</Text>
+              <Text style={styles.sectionTitle}>Registered Participants</Text>
               <Text style={styles.count}>{participants.length}</Text>
             </View>
 
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 16, flexGrow: 1, justifyContent: 'center' },
   container: { width: '100%', maxWidth: 920, alignSelf: 'center', gap: 18 },
   tableHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 4 },
-  sectionTitle: { color: colors.ivory, fontFamily: fonts.serif, fontSize: 18, letterSpacing: 1 },
+  sectionTitle: { color: colors.ivory, fontFamily: fonts.serif, fontSize: 18, fontWeight: '700', letterSpacing: 1 },
   count: {
     color: colors.bgDeep,
     backgroundColor: colors.gold,

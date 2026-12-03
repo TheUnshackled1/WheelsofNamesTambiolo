@@ -69,7 +69,7 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.heading}>{editing ? `Edit participant #${editing.number}` : 'Add a participant'}</Text>
+      <Text style={styles.heading}>{editing ? `Edit participant #${editing.number}` : 'Registration'}</Text>
       <View style={styles.fields}>
         <View style={styles.nameField}>
           <ThemedInput
@@ -133,7 +133,7 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
         </Text>
         <View style={styles.actions}>
           {editing ? <ThemedButton label="Cancel" variant="ghost" onPress={cancel} /> : null}
-          <ThemedButton label={editing ? 'Save changes' : '+ Add person'} variant="gold" onPress={submit} loading={busy} />
+          <ThemedButton label={editing ? 'Save changes' : '+ Register'} variant="gold" onPress={submit} loading={busy} />
         </View>
       </View>
 
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     padding: 18,
     gap: 14,
   },
-  heading: { color: colors.ivory, fontFamily: fonts.serif, fontSize: 18, letterSpacing: 1, textAlign: 'center' },
+  heading: { color: colors.ivory, fontFamily: fonts.serif, fontSize: 18, fontWeight: '700', letterSpacing: 1, textAlign: 'center' },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   nameField: { flexGrow: 3, flexBasis: 240 },
   ageField: { flexGrow: 1, flexBasis: 90 },
