@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Background } from '@/components/Background';
 import { Navbar } from '@/components/Navbar';
@@ -17,6 +17,8 @@ import type { Participant, Winner } from '@/types';
 
 export default function DrawScreen() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const isSidebar = width >= 768;
   const participants = useRaffleStore((s) => s.participants);
   const winners = useRaffleStore((s) => s.winners);
   const recordWinner = useRaffleStore((s) => s.recordWinner);
@@ -78,49 +80,52 @@ export default function DrawScreen() {
 
   return (
     <Background imageOpacity={0.18}>
-      <Navbar disabled={isBusy} onOpenWinners={() => setShowWinners(true)} />
+      <View style={[styles.shell, isSidebar && styles.shellRow]}>
+        <Navbar disabled={isBusy} onOpenWinners={() => setShowWinners(true)} />
+        <View style={styles.main}>
+          <View style={styles.stage}>
+            <TambioloScene participants={participants} heroBall={heroBall} phase={phase} stepSpin={step} />
 
-      <View style={styles.stage}>
-        <TambioloScene participants={participants} heroBall={heroBall} phase={phase} stepSpin={step} />
-
-        {participants.length === 0 && !revealedWinner && !isBusy ? (
-          <View style={styles.emptyOverlay} pointerEvents="box-none">
-            <View style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>All participants have been drawn!</Text>
-              <Text style={styles.emptyText}>
-                Open Winners to review or return someone to the drum, or go back to the list to add more people.
-              </Text>
-              <View style={styles.emptyBtns}>
-                <ThemedButton label="🏆 View Winners" variant="gold" size="sm" onPress={() => setShowWinners(true)} />
-                <ThemedButton label="← Add People" variant="secondary" size="sm" onPress={() => router.back()} />
+            {participants.length === 0 && !revealedWinner && !isBusy ? (
+              <View style={styles.emptyOverlay} pointerEvents="box-none">
+                <View style={styles.emptyCard}>
+                  <Text style={styles.emptyTitle}>All participants have been drawn!</Text>
+                  <Text style={styles.emptyText}>
+                    Open Winners to review or return someone to the drum, or go back to the list to add more people.
+                  </Text>
+                  <View style={styles.emptyBtns}>
+                    <ThemedButton label="🏆 View Winners" variant="gold" size="sm" onPress={() => setShowWinners(true)} />
+                    <ThemedButton label="← Add People" variant="secondary" size="sm" onPress={() => router.back()} />
+                  </View>
+                </View>
               </View>
-            </View>
+            ) : null}
           </View>
-        ) : null}
-      </View>
 
-      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 18 }]}>
-        <View style={styles.statusPill}>
-          <Text style={styles.statusText}>
-            {phase === 'spinning'
-              ? 'Spinning the tambiolo...'
-              : phase === 'stopping'
-                ? 'Slowing down...'
-                : phase === 'ejecting'
-                  ? 'Drawing the winning ball...'
-                  : `${participants.length} ball${participants.length === 1 ? '' : 's'} inside · Drag to rotate view`}
-          </Text>
+          <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 18 }]}>
+            <View style={styles.statusPill}>
+              <Text style={styles.statusText}>
+                {phase === 'spinning'
+                  ? 'Spinning the tambiolo...'
+                  : phase === 'stopping'
+                    ? 'Slowing down...'
+                    : phase === 'ejecting'
+                      ? 'Drawing the winning ball...'
+                      : `${participants.length} ball${participants.length === 1 ? '' : 's'} inside · Drag to rotate view`}
+              </Text>
+            </View>
+
+            <ThemedButton
+              label={isBusy ? 'SPINNING...' : 'SPIN'}
+              variant="gold"
+              size="lg"
+              disabled={!canSpin}
+              loading={isBusy}
+              onPress={onSpinPress}
+              style={styles.spinBtn}
+            />
+          </View>
         </View>
-
-        <ThemedButton
-          label={isBusy ? 'SPINNING...' : 'SPIN'}
-          variant="gold"
-          size="lg"
-          disabled={!canSpin}
-          loading={isBusy}
-          onPress={onSpinPress}
-          style={styles.spinBtn}
-        />
       </View>
 
       <WinnerRevealCard
@@ -140,6 +145,9 @@ export default function DrawScreen() {
 }
 
 const styles = StyleSheet.create({
+  shell: { flex: 1 },
+  shellRow: { flexDirection: 'row' },
+  main: { flex: 1 },
   topBar: {
     paddingHorizontal: 16,
     paddingBottom: 8,

@@ -16,6 +16,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const { width } = useWindowDimensions();
+  const isSidebar = width >= 768;
   const compact = width < 600;
 
   const participantCount = useRaffleStore((s) => s.participants.length);
@@ -30,10 +31,62 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
     router.replace(target);
   };
 
+  if (isSidebar) {
+    return (
+      <View style={[styles.sidebar, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }]}>
+        <Pressable onPress={() => go('/')} disabled={disabled} style={styles.sideBrand}>
+          <Image source={brandImage} style={styles.sideLogo} contentFit="cover" />
+          <View style={{ flexShrink: 1 }}>
+            <Text style={styles.title}>TAMBIOLO</Text>
+            <Text style={styles.subtitle}>WOLM TALISAY</Text>
+          </View>
+        </Pressable>
+
+        <View style={styles.sideNav}>
+          <Text style={styles.navLabel}>TEMPLATES</Text>
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isParticipants }}
+            disabled={disabled}
+            onPress={() => go('/')}
+            style={[styles.sideItem, isParticipants && styles.sideItemActive, disabled && styles.disabled]}
+          >
+            <Text style={[styles.sideItemText, isParticipants && styles.sideItemTextActive]}>Participants</Text>
+            <View style={[styles.badge, isParticipants && styles.badgeActive]}>
+              <Text style={[styles.badgeText, isParticipants && styles.badgeTextActive]}>{participantCount}</Text>
+            </View>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isDraw }}
+            disabled={disabled}
+            onPress={() => go('/draw')}
+            style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
+          >
+            <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>3D Tambiolo</Text>
+          </Pressable>
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`View winners (${winnerCount})`}
+          disabled={disabled}
+          onPress={onOpenWinners}
+          style={[styles.sideWinners, disabled && styles.disabled]}
+        >
+          <Text style={styles.winnersText}>🏆 Winners</Text>
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{winnerCount}</Text>
+          </View>
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 10 }]}>
       <View style={styles.inner}>
-        {/* Brand */}
         <Pressable onPress={() => go('/')} disabled={disabled} style={styles.brand}>
           <Image source={brandImage} style={styles.logo} contentFit="cover" />
           {!compact ? (
@@ -44,7 +97,6 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
           ) : null}
         </Pressable>
 
-        {/* Template Tabs */}
         <View style={styles.tabs}>
           <Pressable
             accessibilityRole="tab"
@@ -71,7 +123,6 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
           </Pressable>
         </View>
 
-        {/* Winners Modal Trigger */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`View winners (${winnerCount})`}
@@ -87,6 +138,93 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
 }
 
 const styles = StyleSheet.create({
+  sidebar: {
+    width: 232,
+    paddingHorizontal: 16,
+    backgroundColor: 'rgba(24, 20, 17, 0.92)',
+    borderRightWidth: 1,
+    borderRightColor: 'rgba(232, 149, 74, 0.25)',
+    justifyContent: 'space-between',
+    gap: 24,
+    zIndex: 20,
+  },
+  sideBrand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  sideLogo: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(242, 182, 109, 0.5)',
+  },
+  sideNav: {
+    flex: 1,
+    gap: 8,
+  },
+  navLabel: {
+    color: colors.smoke,
+    fontFamily: fonts.sans,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1.5,
+    marginBottom: 4,
+    paddingHorizontal: 10,
+  },
+  sideItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  sideItemActive: {
+    backgroundColor: colors.amber,
+    borderColor: colors.gold,
+  },
+  sideItemText: {
+    color: colors.ivory,
+    fontFamily: fonts.sans,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  sideItemTextActive: {
+    color: colors.bgDeep,
+  },
+  badge: {
+    backgroundColor: 'rgba(245, 239, 230, 0.14)',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: radius.pill,
+  },
+  badgeActive: {
+    backgroundColor: 'rgba(30, 26, 23, 0.2)',
+  },
+  badgeText: {
+    color: colors.gold,
+    fontFamily: fonts.sans,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  badgeTextActive: {
+    color: colors.bgDeep,
+  },
+  sideWinners: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.bgElevated,
+    borderColor: 'rgba(242, 182, 109, 0.4)',
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
   bar: {
     paddingHorizontal: 14,
     paddingBottom: 10,

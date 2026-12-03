@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Background } from '@/components/Background';
 import { Navbar } from '@/components/Navbar';
@@ -15,6 +15,8 @@ import type { Participant } from '@/types';
 
 export default function ParticipantsScreen() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const isSidebar = width >= 768;
   const participants = useRaffleStore((s) => s.participants);
   const winners = useRaffleStore((s) => s.winners);
   const error = useRaffleStore((s) => s.error);
@@ -53,13 +55,15 @@ export default function ParticipantsScreen() {
 
   return (
     <Background>
-      <Navbar onOpenWinners={() => setShowWinners(true)} />
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          contentContainerStyle={[styles.scroll, { paddingTop: 18, paddingBottom: insets.bottom + 110 }]}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View style={styles.container}>
+      <View style={[styles.shell, isSidebar && styles.shellRow]}>
+        <Navbar onOpenWinners={() => setShowWinners(true)} />
+        <View style={styles.main}>
+          <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+            <ScrollView
+              contentContainerStyle={[styles.scroll, { paddingTop: 18, paddingBottom: insets.bottom + 110 }]}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View style={styles.container}>
 
             {error ? (
               <View style={styles.errorBox}>
@@ -83,12 +87,14 @@ export default function ParticipantsScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 14 }]}>
-        <View style={styles.bottomInner}>
-          <Text style={styles.bottomText}>
-            {canDraw ? `${participants.length} ball${participants.length === 1 ? '' : 's'} ready to spin` : 'Add at least one person to spin'}
-          </Text>
-          <ThemedButton label="Open Tambiolo  →" variant="gold" disabled={!canDraw} onPress={() => router.push('/draw')} />
+          <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 14 }]}>
+            <View style={styles.bottomInner}>
+              <Text style={styles.bottomText}>
+                {canDraw ? `${participants.length} ball${participants.length === 1 ? '' : 's'} ready to spin` : 'Add at least one person to spin'}
+              </Text>
+              <ThemedButton label="Open Tambiolo  →" variant="gold" disabled={!canDraw} onPress={() => router.push('/draw')} />
+            </View>
+          </View>
         </View>
       </View>
 
@@ -98,6 +104,9 @@ export default function ParticipantsScreen() {
 }
 
 const styles = StyleSheet.create({
+  shell: { flex: 1 },
+  shellRow: { flexDirection: 'row' },
+  main: { flex: 1, position: 'relative' },
   scroll: { paddingHorizontal: 16 },
   container: { width: '100%', maxWidth: 920, alignSelf: 'center', gap: 18 },
   tableHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
