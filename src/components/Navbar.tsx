@@ -36,15 +36,17 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
   if (isSidebar) {
     if (hidden) {
       return (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Show navigation"
-          disabled={disabled}
-          onPress={() => setHidden(false)}
-          style={[styles.floatingToggle, { top: insets.top + 14 }, disabled && styles.disabled]}
-        >
-          <Text style={styles.toggleText}>☰</Text>
-        </Pressable>
+        <View style={[styles.collapsedRail, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Show navigation"
+            disabled={disabled}
+            onPress={() => setHidden(false)}
+            style={[styles.floatingToggle, disabled && styles.disabled]}
+          >
+            <Text style={styles.toggleText}>☰</Text>
+          </Pressable>
+        </View>
       );
     }
 
@@ -54,7 +56,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
           <Pressable onPress={() => go('/')} disabled={disabled} style={styles.sideBrand}>
             <Image source={brandImage} style={styles.sideLogo} contentFit="cover" />
             <View style={{ flexShrink: 1 }}>
-              <Text style={styles.title}>TAMBIOLO</Text>
+              <Text style={styles.title} numberOfLines={1}>TAMBIOLO</Text>
               <Text style={styles.subtitle}>WOLM TALISAY</Text>
             </View>
           </Pressable>
@@ -119,7 +121,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
           <Image source={brandImage} style={styles.logo} contentFit="cover" />
           {!compact ? (
             <View>
-              <Text style={styles.title}>TAMBIOLO</Text>
+              <Text style={styles.title} numberOfLines={1}>TAMBIOLO</Text>
               <Text style={styles.subtitle}>WOLM TALISAY</Text>
             </View>
           ) : null}
@@ -167,13 +169,21 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
 
 const styles = StyleSheet.create({
   sidebar: {
-    width: 232,
+    width: 256,
     paddingHorizontal: 16,
     backgroundColor: 'rgba(24, 20, 17, 0.92)',
     borderRightWidth: 1,
     borderRightColor: 'rgba(232, 149, 74, 0.25)',
     justifyContent: 'space-between',
     gap: 24,
+    zIndex: 20,
+  },
+  collapsedRail: {
+    width: 60,
+    alignItems: 'center',
+    backgroundColor: 'rgba(24, 20, 17, 0.72)',
+    borderRightWidth: 1,
+    borderRightColor: 'rgba(232, 149, 74, 0.2)',
     zIndex: 20,
   },
   sideHeader: {
@@ -205,13 +215,10 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   floatingToggle: {
-    position: 'absolute',
-    left: 14,
-    zIndex: 30,
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: 'rgba(30, 26, 23, 0.9)',
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: colors.bgElevated,
     borderWidth: 1,
     borderColor: 'rgba(242, 182, 109, 0.45)',
     alignItems: 'center',
@@ -326,8 +333,8 @@ const styles = StyleSheet.create({
   title: {
     color: colors.ivory,
     fontFamily: fonts.serif,
-    fontSize: 16,
-    letterSpacing: 3,
+    fontSize: 15,
+    letterSpacing: 2.2,
   },
   subtitle: {
     color: colors.gold,
