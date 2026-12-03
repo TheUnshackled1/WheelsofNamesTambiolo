@@ -40,7 +40,7 @@ export function ParticipantTable({ participants, editingId, onEdit, onDelete }: 
                 <Text style={styles.ballText}>{p.number}</Text>
               </View>
             </View>
-            <Text style={[styles.td, styles.colName, styles.name]} numberOfLines={2}>
+            <Text style={[styles.td, styles.colName, styles.name]}>
               {p.fullName}
             </Text>
             <Text style={[styles.td, styles.colAge]}>{p.age}</Text>

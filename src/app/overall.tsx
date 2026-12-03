@@ -131,7 +131,7 @@ export default function OverallScreen() {
                         </View>
                       </View>
                       <View style={styles.colName}>
-                        <Text style={[styles.td, styles.name]} numberOfLines={2}>{item.fullName}</Text>
+                        <Text style={[styles.td, styles.name]}>{item.fullName}</Text>
                         {item.status === 'Winner' ? <Text style={styles.winnerTag}>🏆 Winner</Text> : null}
                       </View>
                       <Text style={[styles.td, styles.colAge]}>{item.age}</Text>
