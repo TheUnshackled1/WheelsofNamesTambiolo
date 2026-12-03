@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     padding: 18,
     gap: 14,
   },
-  heading: { color: colors.ivory, fontFamily: fonts.serif, fontSize: 18, letterSpacing: 1 },
+  heading: { color: colors.ivory, fontFamily: fonts.serif, fontSize: 18, letterSpacing: 1, textAlign: 'center' },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   nameField: { flexGrow: 3, flexBasis: 240 },
   ageField: { flexGrow: 1, flexBasis: 90 },
