@@ -105,7 +105,7 @@ export default function OverallScreen() {
               </View>
 
               {/* Search */}
-              <SearchInput value={search} onChangeText={setSearch} placeholder="Search by name, #, age, or category..." />
+              <SearchInput value={search} onChangeText={setSearch} />
 
               {/* Overall table */}
               <View style={styles.card}>

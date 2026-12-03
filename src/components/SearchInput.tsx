@@ -7,7 +7,7 @@ interface Props {
   placeholder?: string;
 }
 
-export function SearchInput({ value, onChangeText, placeholder = 'Search by name, # or age...' }: Props) {
+export function SearchInput({ value, onChangeText, placeholder = 'Search by Name' }: Props) {
   return (
     <View style={styles.wrap}>
       <Text style={styles.icon}>🔍</Text>
