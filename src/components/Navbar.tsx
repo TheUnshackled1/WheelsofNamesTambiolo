@@ -18,8 +18,8 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
   const pathname = usePathname();
   const { width } = useWindowDimensions();
   const isSidebar = width >= 768;
-  const compact = width < 600;
   const [hidden, setHidden] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const participantCount = useRaffleStore((s) => s.participants.length);
   const winnerCount = useRaffleStore((s) => s.winners.length);
@@ -29,6 +29,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
 
   const go = (target: '/' | '/draw') => {
     if (disabled) return;
+    setMobileOpen(false);
     if ((target === '/draw' && isDraw) || (target === '/' && isParticipants)) return;
     router.replace(target);
   };
@@ -115,55 +116,108 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
   }
 
   return (
-    <View style={[styles.bar, { paddingTop: insets.top + 10 }]}>
-      <View style={styles.inner}>
-        <Pressable onPress={() => go('/')} disabled={disabled} style={styles.brand}>
-          <Image source={brandImage} style={styles.logo} contentFit="cover" />
-          {!compact ? (
-            <View>
-              <Text style={styles.title} numberOfLines={1}>TAMBIOLO</Text>
-              <Text style={styles.subtitle}>WOLM TALISAY</Text>
-            </View>
-          ) : null}
-        </Pressable>
-
-        <View style={styles.tabs}>
-          <Pressable
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isParticipants }}
-            disabled={disabled}
-            onPress={() => go('/')}
-            style={[styles.tab, isParticipants && styles.tabActive, disabled && styles.disabled]}
-          >
-            <Text style={[styles.tabText, isParticipants && styles.tabTextActive]}>
-              {compact ? `List (${participantCount})` : `Participants (${participantCount})`}
-            </Text>
-          </Pressable>
+    <>
+      <View style={[styles.bar, { paddingTop: insets.top + 10 }]}>
+        <View style={styles.inner}>
+          <View style={styles.mobileLeft}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open navigation"
+              disabled={disabled}
+              onPress={() => setMobileOpen(true)}
+              style={[styles.floatingToggle, disabled && styles.disabled]}
+            >
+              <Text style={styles.toggleText}>☰</Text>
+            </Pressable>
+            <Pressable onPress={() => go('/')} disabled={disabled} style={styles.brand}>
+              <Image source={brandImage} style={styles.logo} contentFit="cover" />
+              <View>
+                <Text style={styles.title} numberOfLines={1}>TAMBIOLO</Text>
+                <Text style={styles.subtitle}>WOLM TALISAY</Text>
+              </View>
+            </Pressable>
+          </View>
 
           <Pressable
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isDraw }}
+            accessibilityRole="button"
+            accessibilityLabel={`View winners (${winnerCount})`}
             disabled={disabled}
-            onPress={() => go('/draw')}
-            style={[styles.tab, isDraw && styles.tabActive, disabled && styles.disabled]}
+            onPress={onOpenWinners}
+            style={[styles.winnersBtn, disabled && styles.disabled]}
           >
-            <Text style={[styles.tabText, isDraw && styles.tabTextActive]}>
-              {compact ? '3D Drum' : '3D Tambiolo'}
-            </Text>
+            <Text style={styles.winnersText}>🏆 {winnerCount}</Text>
           </Pressable>
         </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`View winners (${winnerCount})`}
-          disabled={disabled}
-          onPress={onOpenWinners}
-          style={[styles.winnersBtn, disabled && styles.disabled]}
-        >
-          <Text style={styles.winnersText}>🏆 {winnerCount}</Text>
-        </Pressable>
       </View>
-    </View>
+
+      {mobileOpen ? (
+        <View style={styles.drawerBackdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setMobileOpen(false)} />
+          <View style={[styles.sidebar, styles.mobileDrawer, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }]}>
+            <View style={styles.sideHeader}>
+              <View style={styles.sideBrand}>
+                <Image source={brandImage} style={styles.sideLogo} contentFit="cover" />
+                <View style={{ flexShrink: 1 }}>
+                  <Text style={styles.title} numberOfLines={1}>TAMBIOLO</Text>
+                  <Text style={styles.subtitle}>WOLM TALISAY</Text>
+                </View>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close navigation"
+                onPress={() => setMobileOpen(false)}
+                style={styles.hideBtn}
+                hitSlop={8}
+              >
+                <Text style={styles.hideBtnText}>✕</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.sideNav}>
+              <Text style={styles.navLabel}>TEMPLATES</Text>
+              <Pressable
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isParticipants }}
+                disabled={disabled}
+                onPress={() => go('/')}
+                style={[styles.sideItem, isParticipants && styles.sideItemActive, disabled && styles.disabled]}
+              >
+                <Text style={[styles.sideItemText, isParticipants && styles.sideItemTextActive]}>Participants</Text>
+                <View style={[styles.badge, isParticipants && styles.badgeActive]}>
+                  <Text style={[styles.badgeText, isParticipants && styles.badgeTextActive]}>{participantCount}</Text>
+                </View>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isDraw }}
+                disabled={disabled}
+                onPress={() => go('/draw')}
+                style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
+              >
+                <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>3D Tambiolo</Text>
+              </Pressable>
+            </View>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`View winners (${winnerCount})`}
+              disabled={disabled}
+              onPress={() => {
+                setMobileOpen(false);
+                onOpenWinners();
+              }}
+              style={[styles.sideWinners, disabled && styles.disabled]}
+            >
+              <Text style={styles.winnersText}>🏆 Winners</Text>
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{winnerCount}</Text>
+              </View>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
+    </>
   );
 }
 
@@ -317,6 +371,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
+  },
+  mobileLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  drawerBackdrop: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(14, 11, 9, 0.65)',
+    zIndex: 50,
+    flexDirection: 'row',
+  },
+  mobileDrawer: {
+    height: '100%',
   },
   brand: {
     flexDirection: 'row',
