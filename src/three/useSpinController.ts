@@ -1,0 +1,127 @@
+import { useCallback, useRef, useState } from 'react';
+import { easeInOutCubic, planStop, spinTiming, stopProgress, wrapAngle } from '@/lib/spinMath';
+
+export type SpinPhase = 'idle' | 'spinning' | 'stopping' | 'ejecting' | 'revealed';
+
+// Angle where the drum's hinged door faces toward the front-bottom-right camera.
+const DOOR_STOP_ANGLE = 0.25;
+
+export interface SpinRuntime {
+  phase: SpinPhase;
+  phaseTime: number;
+  drumAngle: number;
+  omega: number;
+  doorOpen: number;
+  ejectProgress: number;
+  winnerId: string | null;
+  stopStartAngle: number;
+  stopStartOmega: number;
+  stopDistance: number;
+  stopDuration: number;
+}
+
+export function useSpinController(onReveal: (winnerId: string) => void) {
+  const [phase, setPhase] = useState<SpinPhase>('idle');
+  const [winnerId, setWinnerId] = useState<string | null>(null);
+
+  const stateRef = useRef<SpinRuntime>({
+    phase: 'idle',
+    phaseTime: 0,
+    drumAngle: DOOR_STOP_ANGLE,
+    omega: 0,
+    doorOpen: 0,
+    ejectProgress: 0,
+    winnerId: null,
+    stopStartAngle: DOOR_STOP_ANGLE,
+    stopStartOmega: 0,
+    stopDistance: 0,
+    stopDuration: 0,
+  });
+
+  const onRevealRef = useRef(onReveal);
+  onRevealRef.current = onReveal;
+
+  const startSpin = useCallback((pickedWinnerId: string) => {
+    const s = stateRef.current;
+    if (s.phase !== 'idle' && s.phase !== 'revealed') return false;
+    s.phase = 'spinning';
+    s.phaseTime = 0;
+    s.omega = 0;
+    s.doorOpen = 0;
+    s.ejectProgress = 0;
+    s.winnerId = pickedWinnerId;
+    setWinnerId(pickedWinnerId);
+    setPhase('spinning');
+    return true;
+  }, []);
+
+  const resetToIdle = useCallback(() => {
+    const s = stateRef.current;
+    s.phase = 'idle';
+    s.phaseTime = 0;
+    s.omega = 0;
+    s.doorOpen = 0;
+    s.ejectProgress = 0;
+    s.winnerId = null;
+    setWinnerId(null);
+    setPhase('idle');
+  }, []);
+
+  /** Advances the spin state machine by `dt` seconds inside `useFrame`. */
+  const step = useCallback((dt: number) => {
+    const s = stateRef.current;
+    s.phaseTime += dt;
+
+    if (s.phase === 'spinning') {
+      const { accelSec, cruiseSec, maxOmega, minDecelSec } = spinTiming;
+      if (s.phaseTime < accelSec) {
+        s.omega = maxOmega * easeInOutCubic(s.phaseTime / accelSec);
+      } else {
+        s.omega = maxOmega;
+      }
+      s.drumAngle += s.omega * dt;
+
+      if (s.phaseTime >= accelSec + cruiseSec) {
+        const plan = planStop(s.drumAngle, s.omega, DOOR_STOP_ANGLE, minDecelSec);
+        s.phase = 'stopping';
+        s.phaseTime = 0;
+        s.stopStartAngle = s.drumAngle;
+        s.stopStartOmega = s.omega;
+        s.stopDistance = plan.distance;
+        s.stopDuration = plan.duration;
+        setPhase('stopping');
+      }
+    } else if (s.phase === 'stopping') {
+      const prog = stopProgress(s.stopStartOmega, s.stopDuration, s.phaseTime);
+      s.drumAngle = s.stopStartAngle + prog.angle;
+      s.omega = prog.omega;
+
+      if (s.phaseTime >= s.stopDuration) {
+        s.drumAngle = wrapAngle(DOOR_STOP_ANGLE);
+        s.omega = 0;
+        s.phase = 'ejecting';
+        s.phaseTime = 0;
+        setPhase('ejecting');
+      }
+    } else if (s.phase === 'ejecting') {
+      // First 0.45s: swing door open; 0.25s..1.25s: winner ball emerges out toward camera.
+      s.doorOpen = easeInOutCubic(Math.min(1, s.phaseTime / 0.45));
+      s.ejectProgress = easeInOutCubic(Math.min(1, Math.max(0, (s.phaseTime - 0.22) / 1.05)));
+
+      if (s.phaseTime >= 1.32) {
+        s.doorOpen = 1;
+        s.ejectProgress = 1;
+        s.phase = 'revealed';
+        s.phaseTime = 0;
+        setPhase('revealed');
+        if (s.winnerId) onRevealRef.current(s.winnerId);
+      }
+    } else if (s.phase === 'idle') {
+      s.doorOpen = Math.max(0, s.doorOpen - dt * 3.5);
+    }
+
+    return s;
+  }, []);
+
+  return { phase, winnerId, stateRef, startSpin, resetToIdle, step };
+}

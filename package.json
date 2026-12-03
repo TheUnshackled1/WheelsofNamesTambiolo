@@ -1,7 +1,7 @@
 {
-  "name": "tambiolo-tmp",
+  "name": "tambiolo",
   "version": "1.0.0",
-  "main": "index.ts",
+  "main": "expo-router/entry",
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
     "expo": "~58.1.1",
@@ -28,6 +28,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
     "@types/three": "^0.187.0",
     "typescript": "~6.0.3"
@@ -36,7 +37,10 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings --test \"tests/*.test.ts\"",
+    "build:web": "expo export --platform web"
   },
   "private": true
 }

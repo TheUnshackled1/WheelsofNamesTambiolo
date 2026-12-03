@@ -31,6 +31,10 @@ export const ballColors = [
   '#D9A066',
 ] as const;
 
+export function ballColorFor(num: number): string {
+  return ballColors[(Math.max(1, num) - 1) % ballColors.length];
+}
+
 export const fonts = {
   serif: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, "Times New Roman", serif' }),
   sans: Platform.select({ ios: 'System', android: 'sans-serif', default: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }),
