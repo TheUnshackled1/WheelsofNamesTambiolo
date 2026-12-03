@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   nameField: { flexGrow: 3, flexBasis: 240 },
   ageField: { flexGrow: 1, flexBasis: 90 },
-  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  stamp: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 13 },
-  actions: { flexDirection: 'row', gap: 8, marginLeft: 'auto' },
+  footer: { alignItems: 'center', justifyContent: 'center', gap: 10 },
+  stamp: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 13, textAlign: 'center' },
+  actions: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
 });

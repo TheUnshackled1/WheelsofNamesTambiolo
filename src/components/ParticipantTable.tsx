@@ -17,11 +17,11 @@ export function ParticipantTable({ participants, editingId, onEdit, onDelete }: 
   return (
     <View style={styles.card}>
       <View style={[styles.row, styles.headerRow]}>
-        <Text style={[styles.th, styles.colNum]}>#</Text>
-        <Text style={[styles.th, styles.colName]}>Full name</Text>
-        <Text style={[styles.th, styles.colAge]}>Age</Text>
-        <Text style={[styles.th, styles.colTime]}>Time added</Text>
-        <Text style={[styles.th, styles.colActions, { textAlign: 'right' }]}> </Text>
+        <Text style={[styles.th, styles.colNum]} numberOfLines={1}>#</Text>
+        <Text style={[styles.th, styles.colName]} numberOfLines={1}>Full name</Text>
+        <Text style={[styles.th, styles.colAge]} numberOfLines={1}>Age</Text>
+        <Text style={[styles.th, styles.colTime]} numberOfLines={1}>{narrow ? 'Time' : 'Time added'}</Text>
+        <View style={styles.colActions} />
       </View>
 
       {participants.length === 0 ? (
@@ -79,11 +79,11 @@ const styles = StyleSheet.create({
   td: { color: colors.ivory, fontFamily: fonts.sans, fontSize: 14 },
   tdSub: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 11, marginTop: 2 },
   name: { fontWeight: '600' },
-  colNum: { width: 40 },
-  colName: { flex: 2.4 },
-  colAge: { width: 44, textAlign: 'center' },
-  colTime: { flex: 1.3 },
-  colActions: { width: 64 },
+  colNum: { width: 34 },
+  colName: { flex: 2.2, minWidth: 90 },
+  colAge: { width: 40, textAlign: 'center' },
+  colTime: { flex: 1.3, minWidth: 74 },
+  colActions: { width: 60 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 4 },
   ball: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(0,0,0,0.25)' },
   ballText: { color: colors.bgDeep, fontFamily: fonts.sans, fontWeight: '800', fontSize: 12 },
