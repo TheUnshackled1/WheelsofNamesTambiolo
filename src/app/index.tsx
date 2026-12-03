@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   shell: { flex: 1 },
   shellRow: { flexDirection: 'row' },
   main: { flex: 1, position: 'relative' },
-  scroll: { paddingHorizontal: 16 },
+  scroll: { paddingHorizontal: 16, flexGrow: 1, justifyContent: 'center' },
   container: { width: '100%', maxWidth: 920, alignSelf: 'center', gap: 18 },
   tableHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
   sectionTitle: { color: colors.ivory, fontFamily: fonts.serif, fontSize: 18, letterSpacing: 1 },
