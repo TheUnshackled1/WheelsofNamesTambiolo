@@ -1,14 +1,28 @@
-import { Alert, Platform } from 'react-native';
+export interface ConfirmRequest {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  resolve: (value: boolean) => void;
+}
 
-/** Cross-platform confirmation dialog (Alert is a no-op on web). */
+type Handler = (req: ConfirmRequest) => void;
+
+let handler: Handler | null = null;
+
+export function registerConfirmHandler(fn: Handler): () => void {
+  handler = fn;
+  return () => {
+    if (handler === fn) handler = null;
+  };
+}
+
+/** Cross-platform themed confirmation modal. */
 export function confirmAction(title: string, message: string, confirmLabel = 'Yes'): Promise<boolean> {
-  if (Platform.OS === 'web') {
-    return Promise.resolve(typeof window !== 'undefined' ? window.confirm(`${title}\n\n${message}`) : false);
-  }
   return new Promise((resolve) => {
-    Alert.alert(title, message, [
-      { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
-      { text: confirmLabel, style: 'destructive', onPress: () => resolve(true) },
-    ], { cancelable: true, onDismiss: () => resolve(false) });
+    if (handler) {
+      handler({ title, message, confirmLabel, resolve });
+    } else {
+      resolve(false);
+    }
   });
 }
