@@ -82,7 +82,7 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
             autoCapitalize="words"
             returnKeyType="next"
             onSubmitEditing={() => ageRef.current?.focus()}
-            maxLength={80}
+            maxLength={30}
           />
         </View>
         <View style={styles.ageField}>

@@ -40,7 +40,7 @@ test('validateParticipant rejects bad input and 3-digit ages', () => {
   assert.equal(validateParticipant('Maria Clara', 'abc').ok, false);
   assert.equal(validateParticipant('Maria Clara', '12.5').ok, false);
   assert.equal(validateParticipant('Maria Clara', '100').ok, false);
-  assert.equal(validateParticipant('x'.repeat(81), '30').ok, false);
+  assert.equal(validateParticipant('x'.repeat(31), '30').ok, false);
 });
 
 test('formatTime / formatDate produce 12h clock output', () => {

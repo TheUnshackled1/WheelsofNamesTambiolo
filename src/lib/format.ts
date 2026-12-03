@@ -47,7 +47,7 @@ export function validateParticipant(
   const fullName = toTitleCase(rawName.trim().replace(/\s+/g, ' '));
   const errors: ValidationResult['errors'] = {};
   if (fullName.length < 2) errors.fullName = 'Please enter the full name.';
-  else if (fullName.length > 80) errors.fullName = 'Name is too long (max 80 characters).';
+  else if (fullName.length > 30) errors.fullName = 'Name is too long (max 30 characters).';
 
   const ageText = rawAge.trim();
   const age = Number(ageText);
