@@ -11,7 +11,7 @@ import { WinnersModal } from '@/components/WinnersModal';
 import { confirmAction } from '@/lib/confirm';
 import { useRaffleStore } from '@/store/useRaffleStore';
 import { colors, fonts, radius } from '@/theme/colors';
-import type { Participant } from '@/types';
+import type { Participant, ParticipantCategory } from '@/types';
 
 export default function ParticipantsScreen() {
   const insets = useSafeAreaInsets();
@@ -27,12 +27,12 @@ export default function ParticipantsScreen() {
   const [editing, setEditing] = useState<Participant | null>(null);
   const [showWinners, setShowWinners] = useState(false);
 
-  const onSubmit = async (fullName: string, age: number) => {
+  const onSubmit = async (fullName: string, age: number, category: ParticipantCategory) => {
     if (editing) {
-      await editParticipant(editing.id, fullName, age);
+      await editParticipant(editing.id, fullName, age, category);
       setEditing(null);
     } else {
-      await addParticipant(fullName, age);
+      await addParticipant(fullName, age, category);
     }
   };
 

@@ -8,13 +8,20 @@ test('toTitleCase capitalizes every word first letter', () => {
 });
 
 test('validateParticipant normalises and accepts valid input (13-99)', () => {
-  const r = validateParticipant('  juan   dela  cruz ', ' 34 ');
+  const r = validateParticipant('  juan   dela  cruz ', ' 34 ', 'Member');
   assert.equal(r.ok, true);
   assert.equal(r.underAge, false);
   assert.equal(r.fullName, 'Juan Dela Cruz');
   assert.equal(r.age, 34);
-  assert.equal(validateParticipant('Ana Reyes', '13').ok, true);
-  assert.equal(validateParticipant('Ana Reyes', '99').ok, true);
+  assert.equal(r.category, 'Member');
+  assert.equal(validateParticipant('Ana Reyes', '13', 'Visitor').ok, true);
+  assert.equal(validateParticipant('Ana Reyes', '99', 'Member').ok, true);
+});
+
+test('validateParticipant requires Member or Visitor category', () => {
+  const r = validateParticipant('Juan Dela Cruz', '25', null);
+  assert.equal(r.ok, false);
+  assert.equal(r.errors.category, 'Please select Member or Visitor.');
 });
 
 test('validateParticipant flags ages 12 and below as underAge', () => {

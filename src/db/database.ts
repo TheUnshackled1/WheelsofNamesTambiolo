@@ -1,5 +1,5 @@
 import * as SQLite from 'expo-sqlite';
-import type { Participant, Winner } from '@/types';
+import type { Participant, ParticipantCategory, Winner } from '@/types';
 
 const DB_NAME = 'tambiolo.db';
 
@@ -44,6 +44,13 @@ async function migrate(db: SQLite.SQLiteDatabase) {
       PRAGMA user_version = 1;
     `);
   }
+  if (version < 2) {
+    await db.execAsync(`
+      ALTER TABLE participants ADD COLUMN category TEXT NOT NULL DEFAULT 'Member';
+      ALTER TABLE winners ADD COLUMN category TEXT NOT NULL DEFAULT 'Member';
+      PRAGMA user_version = 2;
+    `);
+  }
 }
 
 interface ParticipantRow {
@@ -51,6 +58,7 @@ interface ParticipantRow {
   number: number;
   full_name: string;
   age: number;
+  category: string;
   added_at: string;
 }
 
@@ -60,11 +68,14 @@ interface WinnerRow extends ParticipantRow {
   drawn_at: string;
 }
 
+const normalizeCategory = (c: string | undefined): ParticipantCategory => (c === 'Visitor' ? 'Visitor' : 'Member');
+
 const toParticipant = (r: ParticipantRow): Participant => ({
   id: r.id,
   number: r.number,
   fullName: r.full_name,
   age: r.age,
+  category: normalizeCategory(r.category),
   addedAt: r.added_at,
 });
 
@@ -74,6 +85,7 @@ const toWinner = (r: WinnerRow): Winner => ({
   number: r.number,
   fullName: r.full_name,
   age: r.age,
+  category: normalizeCategory(r.category),
   addedAt: r.added_at,
   drawnAt: r.drawn_at,
 });
@@ -87,7 +99,7 @@ export async function listParticipants(): Promise<Participant[]> {
 export async function listWinners(): Promise<Winner[]> {
   const db = await getDb();
   const rows = await db.getAllAsync<WinnerRow>(
-    'SELECT winner_id, participant_id, participant_id AS id, number, full_name, age, added_at, drawn_at FROM winners ORDER BY winner_id ASC',
+    'SELECT winner_id, participant_id, participant_id AS id, number, full_name, age, category, added_at, drawn_at FROM winners ORDER BY winner_id ASC',
   );
   return rows.map(toWinner);
 }
@@ -104,19 +116,25 @@ export async function insertParticipant(p: Omit<Participant, 'number'>): Promise
   const db = await getDb();
   const number = await nextNumber(db);
   await db.runAsync(
-    'INSERT INTO participants (id, number, full_name, age, added_at) VALUES (?, ?, ?, ?, ?)',
+    'INSERT INTO participants (id, number, full_name, age, category, added_at) VALUES (?, ?, ?, ?, ?, ?)',
     p.id,
     number,
     p.fullName,
     p.age,
+    p.category,
     p.addedAt,
   );
   return { ...p, number };
 }
 
-export async function updateParticipant(id: string, fullName: string, age: number): Promise<void> {
+export async function updateParticipant(
+  id: string,
+  fullName: string,
+  age: number,
+  category: ParticipantCategory,
+): Promise<void> {
   const db = await getDb();
-  await db.runAsync('UPDATE participants SET full_name = ?, age = ? WHERE id = ?', fullName, age, id);
+  await db.runAsync('UPDATE participants SET full_name = ?, age = ?, category = ? WHERE id = ?', fullName, age, category, id);
 }
 
 export async function deleteParticipant(id: string): Promise<void> {
@@ -135,11 +153,12 @@ export async function moveToWinners(p: Participant, drawnAt: string): Promise<Wi
   let winnerId = 0;
   await db.withTransactionAsync(async () => {
     const res = await db.runAsync(
-      'INSERT INTO winners (participant_id, number, full_name, age, added_at, drawn_at) VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO winners (participant_id, number, full_name, age, category, added_at, drawn_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
       p.id,
       p.number,
       p.fullName,
       p.age,
+      p.category,
       p.addedAt,
       drawnAt,
     );
@@ -154,11 +173,12 @@ export async function restoreWinner(w: Winner): Promise<void> {
   const db = await getDb();
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      'INSERT OR REPLACE INTO participants (id, number, full_name, age, added_at) VALUES (?, ?, ?, ?, ?)',
+      'INSERT OR REPLACE INTO participants (id, number, full_name, age, category, added_at) VALUES (?, ?, ?, ?, ?, ?)',
       w.id,
       w.number,
       w.fullName,
       w.age,
+      w.category,
       w.addedAt,
     );
     await db.runAsync('DELETE FROM winners WHERE winner_id = ?', w.winnerId);

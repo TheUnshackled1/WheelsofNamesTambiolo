@@ -26,6 +26,7 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="index" options={{ title: 'Tambiolo · Participants' }} />
+          <Stack.Screen name="overall" options={{ title: 'Tambiolo · Overall' }} />
           <Stack.Screen name="draw" options={{ title: 'Tambiolo · Draw' }} />
         </Stack>
       ) : (

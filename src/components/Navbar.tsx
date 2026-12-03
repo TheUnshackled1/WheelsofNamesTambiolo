@@ -21,16 +21,21 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
   const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const participantCount = useRaffleStore((s) => s.participants.length);
-  const winnerCount = useRaffleStore((s) => s.winners.length);
+  const participants = useRaffleStore((s) => s.participants);
+  const winners = useRaffleStore((s) => s.winners);
+  const participantCount = participants.length;
+  const memberCount = participants.filter((p) => p.category === 'Member').length;
+  const overallCount = participants.length + winners.length;
+  const winnerCount = winners.length;
 
   const isDraw = pathname === '/draw';
-  const isParticipants = !isDraw;
+  const isOverall = pathname === '/overall';
+  const isParticipants = !isDraw && !isOverall;
 
-  const go = (target: '/' | '/draw') => {
+  const go = (target: '/' | '/overall' | '/draw') => {
     if (disabled) return;
     setMobileOpen(false);
-    if ((target === '/draw' && isDraw) || (target === '/' && isParticipants)) return;
+    if ((target === '/draw' && isDraw) || (target === '/overall' && isOverall) || (target === '/' && isParticipants)) return;
     router.replace(target);
   };
 
@@ -90,12 +95,28 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
 
           <Pressable
             accessibilityRole="tab"
+            accessibilityState={{ selected: isOverall }}
+            disabled={disabled}
+            onPress={() => go('/overall')}
+            style={[styles.sideItem, isOverall && styles.sideItemActive, disabled && styles.disabled]}
+          >
+            <Text style={[styles.sideItemText, isOverall && styles.sideItemTextActive]}>Overall</Text>
+            <View style={[styles.badge, isOverall && styles.badgeActive]}>
+              <Text style={[styles.badgeText, isOverall && styles.badgeTextActive]}>{overallCount}</Text>
+            </View>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="tab"
             accessibilityState={{ selected: isDraw }}
             disabled={disabled}
             onPress={() => go('/draw')}
             style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
           >
             <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>3D Tambiolo</Text>
+            <View style={[styles.badge, isDraw && styles.badgeActive]}>
+              <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
+            </View>
           </Pressable>
         </View>
 
@@ -190,12 +211,28 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
 
               <Pressable
                 accessibilityRole="tab"
+                accessibilityState={{ selected: isOverall }}
+                disabled={disabled}
+                onPress={() => go('/overall')}
+                style={[styles.sideItem, isOverall && styles.sideItemActive, disabled && styles.disabled]}
+              >
+                <Text style={[styles.sideItemText, isOverall && styles.sideItemTextActive]}>Overall</Text>
+                <View style={[styles.badge, isOverall && styles.badgeActive]}>
+                  <Text style={[styles.badgeText, isOverall && styles.badgeTextActive]}>{overallCount}</Text>
+                </View>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="tab"
                 accessibilityState={{ selected: isDraw }}
                 disabled={disabled}
                 onPress={() => go('/draw')}
                 style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
               >
                 <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>3D Tambiolo</Text>
+                <View style={[styles.badge, isDraw && styles.badgeActive]}>
+                  <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
+                </View>
               </Pressable>
             </View>
 

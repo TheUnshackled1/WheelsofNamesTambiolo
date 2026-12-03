@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Background } from '@/components/Background';
@@ -19,8 +19,8 @@ export default function DrawScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const isSidebar = width >= 768;
-  const participants = useRaffleStore((s) => s.participants);
-  const winners = useRaffleStore((s) => s.winners);
+  const allParticipants = useRaffleStore((s) => s.participants);
+  const participants = useMemo(() => allParticipants.filter((p) => p.category === 'Member'), [allParticipants]);
   const recordWinner = useRaffleStore((s) => s.recordWinner);
 
   const [revealedWinner, setRevealedWinner] = useState<Winner | null>(null);
@@ -66,7 +66,7 @@ export default function DrawScreen() {
   }, [resetToIdle]);
 
   const onSpinAgain = useCallback(() => {
-    const pool = useRaffleStore.getState().participants;
+    const pool = useRaffleStore.getState().participants.filter((p) => p.category === 'Member');
     setRevealedWinner(null);
     setHeroBall(null);
     resetToIdle();
@@ -89,9 +89,9 @@ export default function DrawScreen() {
             {participants.length === 0 && !revealedWinner && !isBusy ? (
               <View style={styles.emptyOverlay} pointerEvents="box-none">
                 <View style={styles.emptyCard}>
-                  <Text style={styles.emptyTitle}>All participants have been drawn!</Text>
+                  <Text style={styles.emptyTitle}>No Members in the tambiolo</Text>
                   <Text style={styles.emptyText}>
-                    Open Winners to review or return someone to the drum, or go back to the list to add more people.
+                    Only Members enter the 3D Tambiolo. Add a Member in Participants, or check Overall for Visitors.
                   </Text>
                   <View style={styles.emptyBtns}>
                     <ThemedButton label="🏆 View Winners" variant="gold" size="sm" onPress={() => setShowWinners(true)} />

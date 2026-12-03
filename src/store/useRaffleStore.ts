@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import * as db from '@/db/database';
 import { newId } from '@/lib/secureRandom';
-import type { Participant, Winner } from '@/types';
+import type { Participant, ParticipantCategory, Winner } from '@/types';
 
 interface RaffleState {
   ready: boolean;
@@ -9,8 +9,8 @@ interface RaffleState {
   participants: Participant[];
   winners: Winner[];
   init: () => Promise<void>;
-  addParticipant: (fullName: string, age: number) => Promise<Participant>;
-  editParticipant: (id: string, fullName: string, age: number) => Promise<void>;
+  addParticipant: (fullName: string, age: number, category: ParticipantCategory) => Promise<Participant>;
+  editParticipant: (id: string, fullName: string, age: number, category: ParticipantCategory) => Promise<void>;
   removeParticipant: (id: string) => Promise<void>;
   clearParticipants: () => Promise<void>;
   /** Removes the participant from the drum and records them as a winner. */
@@ -36,8 +36,8 @@ export const useRaffleStore = create<RaffleState>((set, get) => ({
     }
   },
 
-  addParticipant: async (fullName, age) => {
-    const base = { id: newId(), fullName, age, addedAt: new Date().toISOString() };
+  addParticipant: async (fullName, age, category) => {
+    const base = { id: newId(), fullName, age, category, addedAt: new Date().toISOString() };
     let created: Participant;
     try {
       created = await db.insertParticipant(base);
@@ -50,9 +50,9 @@ export const useRaffleStore = create<RaffleState>((set, get) => ({
     return created;
   },
 
-  editParticipant: async (id, fullName, age) => {
-    await db.updateParticipant(id, fullName, age).catch(console.error);
-    set({ participants: get().participants.map((p) => (p.id === id ? { ...p, fullName, age } : p)) });
+  editParticipant: async (id, fullName, age, category) => {
+    await db.updateParticipant(id, fullName, age, category).catch(console.error);
+    set({ participants: get().participants.map((p) => (p.id === id ? { ...p, fullName, age, category } : p)) });
   },
 
   removeParticipant: async (id) => {
@@ -87,7 +87,14 @@ export const useRaffleStore = create<RaffleState>((set, get) => ({
     const w = get().winners.find((x) => x.winnerId === winnerId);
     if (!w) return;
     await db.restoreWinner(w).catch(console.error);
-    const restored: Participant = { id: w.id, number: w.number, fullName: w.fullName, age: w.age, addedAt: w.addedAt };
+    const restored: Participant = {
+      id: w.id,
+      number: w.number,
+      fullName: w.fullName,
+      age: w.age,
+      category: w.category,
+      addedAt: w.addedAt,
+    };
     set({
       winners: get().winners.filter((x) => x.winnerId !== winnerId),
       participants: [...get().participants.filter((p) => p.id !== w.id), restored].sort((a, b) => a.number - b.number),

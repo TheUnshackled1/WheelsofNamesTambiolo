@@ -1,21 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 import { ThemedButton } from '@/components/ThemedButton';
 import { ThemedInput } from '@/components/ThemedInput';
 import { formatDateTime, toTitleCase, validateParticipant } from '@/lib/format';
 import { colors, fonts, radius } from '@/theme/colors';
-import type { Participant } from '@/types';
+import type { Participant, ParticipantCategory } from '@/types';
 
 interface Props {
   editing: Participant | null;
-  onSubmit: (fullName: string, age: number) => Promise<void>;
+  onSubmit: (fullName: string, age: number, category: ParticipantCategory) => Promise<void>;
   onCancelEdit: () => void;
 }
 
 export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
   const [name, setName] = useState('');
   const [age, setAge] = useState('');
-  const [errors, setErrors] = useState<{ fullName?: string; age?: string }>({});
+  const [category, setCategory] = useState<ParticipantCategory | null>(null);
+  const [errors, setErrors] = useState<{ fullName?: string; age?: string; category?: string }>({});
   const [busy, setBusy] = useState(false);
   const [underAgeModal, setUnderAgeModal] = useState(false);
   const [now, setNow] = useState(() => new Date().toISOString());
@@ -26,6 +27,7 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
     if (editing) {
       setName(editing.fullName);
       setAge(String(editing.age));
+      setCategory(editing.category);
       setErrors({});
       nameRef.current?.focus();
     }
@@ -38,18 +40,19 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
   }, []);
 
   const submit = async () => {
-    const v = validateParticipant(name, age);
+    const v = validateParticipant(name, age, category);
     setErrors(v.errors);
     if (v.underAge) {
       setUnderAgeModal(true);
       return;
     }
-    if (!v.ok) return;
+    if (!v.ok || !v.category) return;
     setBusy(true);
     try {
-      await onSubmit(v.fullName, v.age);
+      await onSubmit(v.fullName, v.age, v.category);
       setName('');
       setAge('');
+      setCategory(null);
       nameRef.current?.focus();
     } finally {
       setBusy(false);
@@ -59,6 +62,7 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
   const cancel = () => {
     setName('');
     setAge('');
+    setCategory(null);
     setErrors({});
     onCancelEdit();
   };
@@ -95,6 +99,38 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
             maxLength={2}
           />
         </View>
+      </View>
+
+      <View style={styles.categoryWrap}>
+        <Text style={styles.catLabel}>Category</Text>
+        <View style={styles.checkRow}>
+          {(['Member', 'Visitor'] as const).map((opt) => {
+            const checked = category === opt;
+            return (
+              <Pressable
+                key={opt}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked }}
+                onPress={() => {
+                  setCategory(opt);
+                  if (errors.category) setErrors((e) => ({ ...e, category: undefined }));
+                }}
+                style={[styles.checkCard, checked && styles.checkCardActive]}
+              >
+                <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
+                  {checked ? <Text style={styles.checkmark}>✓</Text> : null}
+                </View>
+                <View style={{ flexShrink: 1 }}>
+                  <Text style={[styles.checkTitle, checked && styles.checkTitleActive]}>{opt}</Text>
+                  <Text style={styles.checkSub}>
+                    {opt === 'Member' ? '3D Tambiolo & Overall' : 'Overall list only'}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+        {errors.category ? <Text style={styles.catError}>{errors.category}</Text> : null}
       </View>
       <View style={styles.footer}>
         <Text style={styles.stamp}>
@@ -143,6 +179,57 @@ const styles = StyleSheet.create({
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   nameField: { flexGrow: 3, flexBasis: 240 },
   ageField: { flexGrow: 1, flexBasis: 90 },
+  categoryWrap: { gap: 8 },
+  catLabel: {
+    color: colors.smokeLight,
+    fontFamily: fonts.sans,
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  checkRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  checkCard: {
+    flexGrow: 1,
+    flexBasis: 140,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: 'rgba(30,26,23,0.75)',
+    borderColor: colors.smoke,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+  },
+  checkCardActive: {
+    borderColor: colors.amber,
+    backgroundColor: 'rgba(232,149,74,0.14)',
+  },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: colors.smokeLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(30,26,23,0.8)',
+  },
+  checkboxChecked: {
+    backgroundColor: colors.amber,
+    borderColor: colors.gold,
+  },
+  checkmark: {
+    color: colors.bgDeep,
+    fontSize: 14,
+    fontWeight: '900',
+    lineHeight: 16,
+  },
+  checkTitle: { color: colors.ivory, fontFamily: fonts.sans, fontSize: 14, fontWeight: '700' },
+  checkTitleActive: { color: colors.gold },
+  checkSub: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 11, marginTop: 1 },
+  catError: { color: '#E58B7F', fontFamily: fonts.sans, fontSize: 12 },
   footer: { alignItems: 'center', justifyContent: 'center', gap: 10 },
   stamp: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 13, textAlign: 'center' },
   actions: { flexDirection: 'row', gap: 8, justifyContent: 'center' },

@@ -40,9 +40,16 @@ export function ParticipantTable({ participants, editingId, onEdit, onDelete }: 
                 <Text style={styles.ballText}>{p.number}</Text>
               </View>
             </View>
-            <Text style={[styles.td, styles.colName, styles.name]} numberOfLines={2}>
-              {p.fullName}
-            </Text>
+            <View style={styles.colName}>
+              <Text style={[styles.td, styles.name]} numberOfLines={2}>
+                {p.fullName}
+              </Text>
+              <View style={[styles.catBadge, p.category === 'Member' ? styles.catMember : styles.catVisitor]}>
+                <Text style={[styles.catBadgeText, p.category === 'Member' ? styles.catMemberText : styles.catVisitorText]}>
+                  {p.category}
+                </Text>
+              </View>
+            </View>
             <Text style={[styles.td, styles.colAge]}>{p.age}</Text>
             <View style={styles.colTime}>
               <Text style={styles.td}>{formatTime(p.addedAt)}</Text>
@@ -79,6 +86,19 @@ const styles = StyleSheet.create({
   td: { color: colors.ivory, fontFamily: fonts.sans, fontSize: 14 },
   tdSub: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 11, marginTop: 2 },
   name: { fontWeight: '600' },
+  catBadge: {
+    alignSelf: 'flex-start',
+    marginTop: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+  },
+  catMember: { backgroundColor: 'rgba(232,149,74,0.16)', borderColor: 'rgba(232,149,74,0.5)' },
+  catVisitor: { backgroundColor: 'rgba(156,149,140,0.14)', borderColor: 'rgba(156,149,140,0.4)' },
+  catBadgeText: { fontFamily: fonts.sans, fontSize: 10, fontWeight: '700', letterSpacing: 0.5 },
+  catMemberText: { color: colors.gold },
+  catVisitorText: { color: colors.smokeLight },
   colNum: { width: 34 },
   colName: { flex: 2.2, minWidth: 90 },
   colAge: { width: 40, textAlign: 'center' },

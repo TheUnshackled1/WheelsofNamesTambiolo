@@ -1,4 +1,5 @@
 // Pure helpers (no React Native imports) so they can be unit tested with Node.
+import type { ParticipantCategory } from '../types.ts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -32,12 +33,17 @@ export interface ValidationResult {
   ok: boolean;
   fullName: string;
   age: number;
+  category: ParticipantCategory | null;
   underAge: boolean;
-  errors: { fullName?: string; age?: string };
+  errors: { fullName?: string; age?: string; category?: string };
 }
 
 /** Validates and normalises participant form input. */
-export function validateParticipant(rawName: string, rawAge: string): ValidationResult {
+export function validateParticipant(
+  rawName: string,
+  rawAge: string,
+  category: ParticipantCategory | null = 'Member',
+): ValidationResult {
   const fullName = toTitleCase(rawName.trim().replace(/\s+/g, ' '));
   const errors: ValidationResult['errors'] = {};
   if (fullName.length < 2) errors.fullName = 'Please enter the full name.';
@@ -57,5 +63,16 @@ export function validateParticipant(rawName: string, rawAge: string): Validation
     errors.age = 'Age must be between 13 and 99.';
   }
 
-  return { ok: !errors.fullName && !errors.age, fullName, age, underAge, errors };
+  if (category !== 'Member' && category !== 'Visitor') {
+    errors.category = 'Please select Member or Visitor.';
+  }
+
+  return {
+    ok: !errors.fullName && !errors.age && !errors.category,
+    fullName,
+    age,
+    category,
+    underAge,
+    errors,
+  };
 }

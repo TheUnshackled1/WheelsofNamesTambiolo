@@ -1,9 +1,12 @@
+export type ParticipantCategory = 'Member' | 'Visitor';
+
 export interface Participant {
   id: string;
   /** Stable display number (#1, #2, ...) also printed on the ball. */
   number: number;
   fullName: string;
   age: number;
+  category: ParticipantCategory;
   /** ISO timestamp, stamped automatically when the person is added. */
   addedAt: string;
 }
