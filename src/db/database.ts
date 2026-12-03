@@ -1,0 +1,171 @@
+import * as SQLite from 'expo-sqlite';
+import type { Participant, Winner } from '@/types';
+
+const DB_NAME = 'tambiolo.db';
+
+let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
+
+/** Opens (once) and migrates the local SQLite database. */
+export function getDb(): Promise<SQLite.SQLiteDatabase> {
+  if (!dbPromise) {
+    dbPromise = (async () => {
+      const db = await SQLite.openDatabaseAsync(DB_NAME);
+      await migrate(db);
+      return db;
+    })().catch((err) => {
+      dbPromise = null;
+      throw err;
+    });
+  }
+  return dbPromise;
+}
+
+async function migrate(db: SQLite.SQLiteDatabase) {
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  const version = row?.user_version ?? 0;
+  if (version < 1) {
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS participants (
+        id TEXT PRIMARY KEY NOT NULL,
+        number INTEGER NOT NULL,
+        full_name TEXT NOT NULL,
+        age INTEGER NOT NULL,
+        added_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS winners (
+        winner_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        participant_id TEXT NOT NULL,
+        number INTEGER NOT NULL,
+        full_name TEXT NOT NULL,
+        age INTEGER NOT NULL,
+        added_at TEXT NOT NULL,
+        drawn_at TEXT NOT NULL
+      );
+      PRAGMA user_version = 1;
+    `);
+  }
+}
+
+interface ParticipantRow {
+  id: string;
+  number: number;
+  full_name: string;
+  age: number;
+  added_at: string;
+}
+
+interface WinnerRow extends ParticipantRow {
+  winner_id: number;
+  participant_id: string;
+  drawn_at: string;
+}
+
+const toParticipant = (r: ParticipantRow): Participant => ({
+  id: r.id,
+  number: r.number,
+  fullName: r.full_name,
+  age: r.age,
+  addedAt: r.added_at,
+});
+
+const toWinner = (r: WinnerRow): Winner => ({
+  winnerId: r.winner_id,
+  id: r.participant_id,
+  number: r.number,
+  fullName: r.full_name,
+  age: r.age,
+  addedAt: r.added_at,
+  drawnAt: r.drawn_at,
+});
+
+export async function listParticipants(): Promise<Participant[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<ParticipantRow>('SELECT * FROM participants ORDER BY number ASC');
+  return rows.map(toParticipant);
+}
+
+export async function listWinners(): Promise<Winner[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<WinnerRow>(
+    'SELECT winner_id, participant_id, participant_id AS id, number, full_name, age, added_at, drawn_at FROM winners ORDER BY winner_id ASC',
+  );
+  return rows.map(toWinner);
+}
+
+/** Next stable display number, continuing after both active participants and winners. */
+async function nextNumber(db: SQLite.SQLiteDatabase): Promise<number> {
+  const row = await db.getFirstAsync<{ n: number | null }>(
+    'SELECT MAX(number) AS n FROM (SELECT number FROM participants UNION ALL SELECT number FROM winners)',
+  );
+  return (row?.n ?? 0) + 1;
+}
+
+export async function insertParticipant(p: Omit<Participant, 'number'>): Promise<Participant> {
+  const db = await getDb();
+  const number = await nextNumber(db);
+  await db.runAsync(
+    'INSERT INTO participants (id, number, full_name, age, added_at) VALUES (?, ?, ?, ?, ?)',
+    p.id,
+    number,
+    p.fullName,
+    p.age,
+    p.addedAt,
+  );
+  return { ...p, number };
+}
+
+export async function updateParticipant(id: string, fullName: string, age: number): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('UPDATE participants SET full_name = ?, age = ? WHERE id = ?', fullName, age, id);
+}
+
+export async function deleteParticipant(id: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM participants WHERE id = ?', id);
+}
+
+export async function deleteAllParticipants(): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM participants');
+}
+
+/** Moves a participant out of the drum and into the winners table (atomic). */
+export async function moveToWinners(p: Participant, drawnAt: string): Promise<Winner> {
+  const db = await getDb();
+  let winnerId = 0;
+  await db.withTransactionAsync(async () => {
+    const res = await db.runAsync(
+      'INSERT INTO winners (participant_id, number, full_name, age, added_at, drawn_at) VALUES (?, ?, ?, ?, ?, ?)',
+      p.id,
+      p.number,
+      p.fullName,
+      p.age,
+      p.addedAt,
+      drawnAt,
+    );
+    winnerId = res.lastInsertRowId;
+    await db.runAsync('DELETE FROM participants WHERE id = ?', p.id);
+  });
+  return { ...p, winnerId, drawnAt };
+}
+
+/** Puts a winner back into the drum. */
+export async function restoreWinner(w: Winner): Promise<void> {
+  const db = await getDb();
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      'INSERT OR REPLACE INTO participants (id, number, full_name, age, added_at) VALUES (?, ?, ?, ?, ?)',
+      w.id,
+      w.number,
+      w.fullName,
+      w.age,
+      w.addedAt,
+    );
+    await db.runAsync('DELETE FROM winners WHERE winner_id = ?', w.winnerId);
+  });
+}
+
+export async function deleteAllWinners(): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM winners');
+}

@@ -1,25 +1,48 @@
 {
   "expo": {
-    "name": "tambiolo-tmp",
-    "slug": "tambiolo-tmp",
+    "name": "Tambiolo",
+    "slug": "tambiolo",
     "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "scheme": "tambiolo",
+    "orientation": "default",
+    "icon": "./assets/brand/wolm1.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#1E1A17",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#2B2521",
+        "foregroundImage": "./assets/brand/wolm1.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/brand/wolm1.png",
+      "output": "single",
+      "name": "Tambiolo · WOLM Talisay",
+      "themeColor": "#1E1A17",
+      "backgroundColor": "#1E1A17"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "headers": {
+            "Cross-Origin-Embedder-Policy": "credentialless",
+            "Cross-Origin-Opener-Policy": "same-origin"
+          }
+        }
+      ],
+      "expo-status-bar",
+      "expo-sqlite",
+      "expo-image",
+      "expo-font",
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
