@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Background } from '@/components/Background';
-import { BrandHeader } from '@/components/BrandHeader';
+import { Navbar } from '@/components/Navbar';
 import { ParticipantForm } from '@/components/ParticipantForm';
 import { ParticipantTable } from '@/components/ParticipantTable';
 import { ThemedButton } from '@/components/ThemedButton';
@@ -53,24 +53,13 @@ export default function ParticipantsScreen() {
 
   return (
     <Background>
+      <Navbar onOpenWinners={() => setShowWinners(true)} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 18, paddingBottom: insets.bottom + 110 }]}
+          contentContainerStyle={[styles.scroll, { paddingTop: 18, paddingBottom: insets.bottom + 110 }]}
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.container}>
-            <BrandHeader
-              subtitle="WOLM TALISAY · RAFFLE"
-              right={
-                <ThemedButton
-                  label={`🏆 ${winners.length}`}
-                  accessibilityLabel={`View winners (${winners.length})`}
-                  variant="secondary"
-                  size="sm"
-                  onPress={() => setShowWinners(true)}
-                />
-              }
-            />
 
             {error ? (
               <View style={styles.errorBox}>

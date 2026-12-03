@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Background } from '@/components/Background';
-import { BrandHeader } from '@/components/BrandHeader';
+import { Navbar } from '@/components/Navbar';
 import { ThemedButton } from '@/components/ThemedButton';
 import { WinnerRevealCard } from '@/components/WinnerRevealCard';
 import { WinnersModal } from '@/components/WinnersModal';
@@ -78,20 +78,7 @@ export default function DrawScreen() {
 
   return (
     <Background imageOpacity={0.18}>
-      <View style={[styles.topBar, { paddingTop: insets.top + 12 }]}>
-        <View style={styles.topInner}>
-          <ThemedButton label="← List" variant="secondary" size="sm" disabled={isBusy} onPress={() => router.back()} />
-          <BrandHeader compact subtitle="3D TAMBIOLO" />
-          <ThemedButton
-            label={`🏆 ${winners.length}`}
-            accessibilityLabel={`View winners (${winners.length})`}
-            variant="secondary"
-            size="sm"
-            disabled={isBusy}
-            onPress={() => setShowWinners(true)}
-          />
-        </View>
-      </View>
+      <Navbar disabled={isBusy} onOpenWinners={() => setShowWinners(true)} />
 
       <View style={styles.stage}>
         <TambioloScene participants={participants} heroBall={heroBall} phase={phase} stepSpin={step} />
