@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View, type TextInputInstance } from 'react-native';
+import { Modal, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 import { ThemedButton } from '@/components/ThemedButton';
 import { ThemedInput } from '@/components/ThemedInput';
-import { formatDateTime, validateParticipant } from '@/lib/format';
+import { formatDateTime, toTitleCase, validateParticipant } from '@/lib/format';
 import { colors, fonts, radius } from '@/theme/colors';
 import type { Participant } from '@/types';
 
@@ -17,6 +17,7 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
   const [age, setAge] = useState('');
   const [errors, setErrors] = useState<{ fullName?: string; age?: string }>({});
   const [busy, setBusy] = useState(false);
+  const [underAgeModal, setUnderAgeModal] = useState(false);
   const [now, setNow] = useState(() => new Date().toISOString());
   const nameRef = useRef<TextInputInstance>(null);
   const ageRef = useRef<TextInputInstance>(null);
@@ -39,6 +40,10 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
   const submit = async () => {
     const v = validateParticipant(name, age);
     setErrors(v.errors);
+    if (v.underAge) {
+      setUnderAgeModal(true);
+      return;
+    }
     if (!v.ok) return;
     setBusy(true);
     try {
@@ -68,7 +73,7 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
             label="Full name"
             placeholder="e.g. Juan Dela Cruz"
             value={name}
-            onChangeText={setName}
+            onChangeText={(t) => setName(toTitleCase(t))}
             error={errors.fullName}
             autoCapitalize="words"
             returnKeyType="next"
@@ -80,14 +85,14 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
           <ThemedInput
             ref={ageRef}
             label="Age"
-            placeholder="e.g. 25"
+            placeholder="13–99"
             value={age}
-            onChangeText={(t) => setAge(t.replace(/[^0-9]/g, ''))}
+            onChangeText={(t) => setAge(t.replace(/[^0-9]/g, '').slice(0, 2))}
             error={errors.age}
             keyboardType="number-pad"
             returnKeyType="done"
             onSubmitEditing={submit}
-            maxLength={3}
+            maxLength={2}
           />
         </View>
       </View>
@@ -100,6 +105,27 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
           <ThemedButton label={editing ? 'Save changes' : '+ Add person'} variant="gold" onPress={submit} loading={busy} />
         </View>
       </View>
+
+      <Modal visible={underAgeModal} transparent animationType="fade" onRequestClose={() => setUnderAgeModal(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalIcon}>⚠️</Text>
+            <Text style={styles.modalTitle}>Age Not Accepted</Text>
+            <Text style={styles.modalText}>
+              Participants aged 12 and below are not accepted. Please enter an age between 13 and 99.
+            </Text>
+            <ThemedButton
+              label="OK"
+              variant="gold"
+              onPress={() => {
+                setUnderAgeModal(false);
+                ageRef.current?.focus();
+              }}
+              style={{ minWidth: 120 }}
+            />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -120,4 +146,25 @@ const styles = StyleSheet.create({
   footer: { alignItems: 'center', justifyContent: 'center', gap: 10 },
   stamp: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 13, textAlign: 'center' },
   actions: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: colors.overlay,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: colors.bgSurface,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.amber,
+    padding: 22,
+    alignItems: 'center',
+    gap: 12,
+  },
+  modalIcon: { fontSize: 32 },
+  modalTitle: { color: colors.gold, fontFamily: fonts.serif, fontSize: 20, textAlign: 'center' },
+  modalText: { color: colors.ivory, fontFamily: fonts.sans, fontSize: 14, textAlign: 'center', lineHeight: 20 },
 });

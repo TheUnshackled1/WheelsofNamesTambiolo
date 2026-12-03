@@ -23,25 +23,39 @@ export function formatDateTime(iso: string): string {
   return `${formatDate(iso)} · ${formatTime(iso)}`;
 }
 
+/** Capitalizes the first character of every word while preserving spaces. */
+export function toTitleCase(input: string): string {
+  return input.replace(/(^|\s+)(\S)/g, (_, space: string, ch: string) => `${space}${ch.toUpperCase()}`);
+}
+
 export interface ValidationResult {
   ok: boolean;
   fullName: string;
   age: number;
+  underAge: boolean;
   errors: { fullName?: string; age?: string };
 }
 
 /** Validates and normalises participant form input. */
 export function validateParticipant(rawName: string, rawAge: string): ValidationResult {
-  const fullName = rawName.trim().replace(/\s+/g, ' ');
+  const fullName = toTitleCase(rawName.trim().replace(/\s+/g, ' '));
   const errors: ValidationResult['errors'] = {};
   if (fullName.length < 2) errors.fullName = 'Please enter the full name.';
   else if (fullName.length > 80) errors.fullName = 'Name is too long (max 80 characters).';
 
   const ageText = rawAge.trim();
   const age = Number(ageText);
-  if (!ageText) errors.age = 'Age is required.';
-  else if (!/^\d+$/.test(ageText) || !Number.isInteger(age)) errors.age = 'Age must be a whole number.';
-  else if (age < 1 || age > 120) errors.age = 'Age must be between 1 and 120.';
+  let underAge = false;
+  if (!ageText) {
+    errors.age = 'Age is required.';
+  } else if (!/^\d{1,2}$/.test(ageText) || !Number.isInteger(age)) {
+    errors.age = 'Age must be a 2-digit whole number.';
+  } else if (age <= 12) {
+    underAge = true;
+    errors.age = 'Ages 12 and below are not accepted.';
+  } else if (age > 99) {
+    errors.age = 'Age must be between 13 and 99.';
+  }
 
-  return { ok: !errors.fullName && !errors.age, fullName, age, errors };
+  return { ok: !errors.fullName && !errors.age, fullName, age, underAge, errors };
 }
