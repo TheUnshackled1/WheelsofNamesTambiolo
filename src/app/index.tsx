@@ -18,7 +18,6 @@ export default function ParticipantsScreen() {
   const { width } = useWindowDimensions();
   const isSidebar = width >= 768;
   const participants = useRaffleStore((s) => s.participants);
-  const winners = useRaffleStore((s) => s.winners);
   const error = useRaffleStore((s) => s.error);
   const addParticipant = useRaffleStore((s) => s.addParticipant);
   const editParticipant = useRaffleStore((s) => s.editParticipant);
@@ -51,8 +50,6 @@ export default function ParticipantsScreen() {
     }
   };
 
-  const canDraw = participants.length >= 1;
-
   return (
     <Background>
       <View style={[styles.shell, isSidebar && styles.shellRow]}>
@@ -60,7 +57,7 @@ export default function ParticipantsScreen() {
         <View style={styles.main}>
           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <ScrollView
-              contentContainerStyle={[styles.scroll, { paddingTop: 18, paddingBottom: insets.bottom + 110 }]}
+              contentContainerStyle={[styles.scroll, { paddingTop: 18, paddingBottom: insets.bottom + 32 }]}
               keyboardShouldPersistTaps="handled"
             >
               <View style={styles.container}>
@@ -86,15 +83,6 @@ export default function ParticipantsScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-
-          <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 14 }]}>
-            <View style={styles.bottomInner}>
-              <Text style={styles.bottomText}>
-                {canDraw ? `${participants.length} ball${participants.length === 1 ? '' : 's'} ready to spin` : 'Add at least one person to spin'}
-              </Text>
-              <ThemedButton label="Open Tambiolo  →" variant="gold" disabled={!canDraw} onPress={() => router.push('/draw')} />
-            </View>
-          </View>
         </View>
       </View>
 
@@ -124,17 +112,4 @@ const styles = StyleSheet.create({
   },
   errorBox: { backgroundColor: 'rgba(194,72,58,0.18)', borderColor: colors.danger, borderWidth: 1, borderRadius: radius.md, padding: 12 },
   errorText: { color: '#F2B5AC', fontFamily: fonts.sans, fontSize: 13 },
-  bottomBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingTop: 14,
-    paddingHorizontal: 16,
-    backgroundColor: 'rgba(30,26,23,0.92)',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(232,149,74,0.25)',
-  },
-  bottomInner: { width: '100%', maxWidth: 920, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  bottomText: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 14, flexShrink: 1 },
 });
