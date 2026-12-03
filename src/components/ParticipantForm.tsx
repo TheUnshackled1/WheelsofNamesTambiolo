@@ -120,12 +120,7 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
                 <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
                   {checked ? <Text style={styles.checkmark}>✓</Text> : null}
                 </View>
-                <View style={{ flexShrink: 1 }}>
-                  <Text style={[styles.checkTitle, checked && styles.checkTitleActive]}>{opt}</Text>
-                  <Text style={styles.checkSub}>
-                    {opt === 'Member' ? '3D Tambiolo & Overall' : 'Overall list only'}
-                  </Text>
-                </View>
+                <Text style={[styles.checkTitle, checked && styles.checkTitleActive]}>{opt}</Text>
               </Pressable>
             );
           })}
