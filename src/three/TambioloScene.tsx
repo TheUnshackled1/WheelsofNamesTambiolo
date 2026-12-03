@@ -21,7 +21,7 @@ const FIXED_DT = 1 / 120;
 const TARGET = new THREE.Vector3(0, -0.35, 0);
 
 function SceneInner({ participants, heroBall, stepSpin, orbitRef }: SceneInnerProps) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const drumGroupRef = useRef<THREE.Group | null>(null);
   const doorGroupRef = useRef<THREE.Group | null>(null);
   const meshMapRef = useRef<Map<string, THREE.Mesh>>(new Map());
@@ -56,7 +56,8 @@ function SceneInner({ participants, heroBall, stepSpin, orbitRef }: SceneInnerPr
       orb.yaw += (0.28 - orb.yaw) * Math.min(1, dt * 4);
       orb.pitch += (0.16 - orb.pitch) * Math.min(1, dt * 4);
     }
-    const dist = 5.15;
+    const aspect = size.height > 0 ? size.width / size.height : 1;
+    const dist = aspect < 1 ? 5.15 / Math.max(0.54, aspect) : 5.15;
     camera.position.set(
       Math.sin(orb.yaw) * Math.cos(orb.pitch) * dist,
       TARGET.y + Math.sin(orb.pitch) * dist + 0.25,
