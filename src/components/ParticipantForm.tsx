@@ -69,7 +69,7 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.heading}>{editing ? `Edit participant #${editing.number}` : 'Registration'}</Text>
+      <Text style={styles.heading}>{editing ? `EDIT PARTICIPANT #${editing.number}` : 'REGISTRATION'}</Text>
       <View style={styles.fields}>
         <View style={styles.nameField}>
           <ThemedInput

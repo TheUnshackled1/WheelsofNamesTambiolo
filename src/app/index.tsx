@@ -71,7 +71,7 @@ export default function ParticipantsScreen() {
             <ParticipantForm editing={editing} onSubmit={onSubmit} onCancelEdit={() => setEditing(null)} />
 
             <View style={styles.tableHeader}>
-              <Text style={styles.sectionTitle}>Registered Participants</Text>
+              <Text style={styles.sectionTitle}>REGISTERED PARTICIPANTS</Text>
               <Text style={styles.count}>{participants.length}</Text>
             </View>
 
