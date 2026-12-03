@@ -17,10 +17,10 @@ export function ParticipantTable({ participants, editingId, onEdit, onDelete }: 
   return (
     <View style={styles.card}>
       <View style={[styles.row, styles.headerRow]}>
-        <Text style={[styles.th, styles.colNum]} numberOfLines={1}>#</Text>
-        <Text style={[styles.th, styles.colName]} numberOfLines={1}>Full name</Text>
-        <Text style={[styles.th, styles.colAge]} numberOfLines={1}>Age</Text>
-        <Text style={[styles.th, styles.colTime]} numberOfLines={1}>{narrow ? 'Time' : 'Time added'}</Text>
+        <Text style={[styles.th, styles.colNum]}>#</Text>
+        <Text style={[styles.th, styles.colName]}>Full name</Text>
+        <Text style={[styles.th, styles.colAge]}>Age</Text>
+        <Text style={[styles.th, styles.colTime]}>{narrow ? 'Time' : 'Time added'}</Text>
         <View style={styles.colActions} />
       </View>
 
