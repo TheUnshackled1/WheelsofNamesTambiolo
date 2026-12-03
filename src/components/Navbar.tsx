@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { router, usePathname } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRaffleStore } from '@/store/useRaffleStore';
@@ -18,6 +19,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
   const { width } = useWindowDimensions();
   const isSidebar = width >= 768;
   const compact = width < 600;
+  const [hidden, setHidden] = useState(false);
 
   const participantCount = useRaffleStore((s) => s.participants.length);
   const winnerCount = useRaffleStore((s) => s.winners.length);
@@ -32,15 +34,41 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
   };
 
   if (isSidebar) {
+    if (hidden) {
+      return (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Show navigation"
+          disabled={disabled}
+          onPress={() => setHidden(false)}
+          style={[styles.floatingToggle, { top: insets.top + 14 }, disabled && styles.disabled]}
+        >
+          <Text style={styles.toggleText}>☰</Text>
+        </Pressable>
+      );
+    }
+
     return (
       <View style={[styles.sidebar, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }]}>
-        <Pressable onPress={() => go('/')} disabled={disabled} style={styles.sideBrand}>
-          <Image source={brandImage} style={styles.sideLogo} contentFit="cover" />
-          <View style={{ flexShrink: 1 }}>
-            <Text style={styles.title}>TAMBIOLO</Text>
-            <Text style={styles.subtitle}>WOLM TALISAY</Text>
-          </View>
-        </Pressable>
+        <View style={styles.sideHeader}>
+          <Pressable onPress={() => go('/')} disabled={disabled} style={styles.sideBrand}>
+            <Image source={brandImage} style={styles.sideLogo} contentFit="cover" />
+            <View style={{ flexShrink: 1 }}>
+              <Text style={styles.title}>TAMBIOLO</Text>
+              <Text style={styles.subtitle}>WOLM TALISAY</Text>
+            </View>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Hide navigation"
+            disabled={disabled}
+            onPress={() => setHidden(true)}
+            style={styles.hideBtn}
+            hitSlop={8}
+          >
+            <Text style={styles.hideBtnText}>«</Text>
+          </Pressable>
+        </View>
 
         <View style={styles.sideNav}>
           <Text style={styles.navLabel}>TEMPLATES</Text>
@@ -148,10 +176,51 @@ const styles = StyleSheet.create({
     gap: 24,
     zIndex: 20,
   },
+  sideHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
   sideBrand: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
+    flexShrink: 1,
+  },
+  hideBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: colors.bgElevated,
+    borderWidth: 1,
+    borderColor: 'rgba(232, 149, 74, 0.25)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hideBtnText: {
+    color: colors.ivory,
+    fontSize: 16,
+    fontWeight: '700',
+    lineHeight: 18,
+  },
+  floatingToggle: {
+    position: 'absolute',
+    left: 14,
+    zIndex: 30,
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: 'rgba(30, 26, 23, 0.9)',
+    borderWidth: 1,
+    borderColor: 'rgba(242, 182, 109, 0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  toggleText: {
+    color: colors.gold,
+    fontSize: 18,
+    fontWeight: '700',
   },
   sideLogo: {
     width: 44,
