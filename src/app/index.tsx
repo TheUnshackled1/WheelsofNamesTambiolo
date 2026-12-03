@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Background } from '@/components/Background';
 import { Navbar } from '@/components/Navbar';
 import { ParticipantForm } from '@/components/ParticipantForm';
 import { ParticipantTable } from '@/components/ParticipantTable';
+import { SearchInput } from '@/components/SearchInput';
 import { ThemedButton } from '@/components/ThemedButton';
 import { WinnersModal } from '@/components/WinnersModal';
 import { confirmAction } from '@/lib/confirm';
@@ -25,7 +26,19 @@ export default function ParticipantsScreen() {
   const clearParticipants = useRaffleStore((s) => s.clearParticipants);
 
   const [editing, setEditing] = useState<Participant | null>(null);
+  const [search, setSearch] = useState('');
   const [showWinners, setShowWinners] = useState(false);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return participants;
+    return participants.filter(
+      (p) =>
+        p.fullName.toLowerCase().includes(q) ||
+        String(p.number).includes(q) ||
+        String(p.age).includes(q),
+    );
+  }, [participants, search]);
 
   const onSubmit = async (fullName: string, age: number, category: ParticipantCategory) => {
     if (editing) {
@@ -72,10 +85,12 @@ export default function ParticipantsScreen() {
 
             <View style={styles.tableHeader}>
               <Text style={styles.sectionTitle}>REGISTERED PARTICIPANTS</Text>
-              <Text style={styles.count}>{participants.length}</Text>
+              <Text style={styles.count}>{filtered.length}</Text>
             </View>
 
-            <ParticipantTable participants={participants} editingId={editing?.id ?? null} onEdit={setEditing} onDelete={onDelete} />
+            <SearchInput value={search} onChangeText={setSearch} />
+
+            <ParticipantTable participants={filtered} editingId={editing?.id ?? null} onEdit={setEditing} onDelete={onDelete} />
 
             {participants.length > 0 ? (
               <ThemedButton label="Clear all" variant="danger" size="sm" onPress={onClearAll} style={{ alignSelf: 'flex-start' }} />

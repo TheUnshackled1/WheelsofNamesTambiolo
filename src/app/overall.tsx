@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Background } from '@/components/Background';
 import { Navbar } from '@/components/Navbar';
+import { SearchInput } from '@/components/SearchInput';
 import { WinnersModal } from '@/components/WinnersModal';
 import { formatDate, formatTime } from '@/lib/format';
 import { useRaffleStore } from '@/store/useRaffleStore';
@@ -24,6 +25,7 @@ export default function OverallScreen() {
   const participants = useRaffleStore((s) => s.participants);
   const winners = useRaffleStore((s) => s.winners);
   const [filter, setFilter] = useState<Filter>('All');
+  const [search, setSearch] = useState('');
   const [showWinners, setShowWinners] = useState(false);
 
   const entries = useMemo<OverallEntry[]>(() => {
@@ -46,10 +48,18 @@ export default function OverallScreen() {
   const memberCount = useMemo(() => entries.filter((e) => e.category === 'Member').length, [entries]);
   const visitorCount = useMemo(() => entries.filter((e) => e.category === 'Visitor').length, [entries]);
 
-  const filtered = useMemo(
-    () => (filter === 'All' ? entries : entries.filter((e) => e.category === filter)),
-    [entries, filter],
-  );
+  const filtered = useMemo(() => {
+    const byCat = filter === 'All' ? entries : entries.filter((e) => e.category === filter);
+    const q = search.trim().toLowerCase();
+    if (!q) return byCat;
+    return byCat.filter(
+      (e) =>
+        e.fullName.toLowerCase().includes(q) ||
+        String(e.number).includes(q) ||
+        String(e.age).includes(q) ||
+        e.category.toLowerCase().includes(q),
+    );
+  }, [entries, filter, search]);
 
   return (
     <Background>
@@ -93,6 +103,9 @@ export default function OverallScreen() {
                   );
                 })}
               </View>
+
+              {/* Search */}
+              <SearchInput value={search} onChangeText={setSearch} placeholder="Search by name, #, age, or category..." />
 
               {/* Overall table */}
               <View style={styles.card}>
