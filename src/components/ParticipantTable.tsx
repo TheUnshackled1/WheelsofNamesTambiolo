@@ -40,16 +40,9 @@ export function ParticipantTable({ participants, editingId, onEdit, onDelete }: 
                 <Text style={styles.ballText}>{p.number}</Text>
               </View>
             </View>
-            <View style={styles.colName}>
-              <Text style={[styles.td, styles.name]} numberOfLines={2}>
-                {p.fullName}
-              </Text>
-              <View style={[styles.catBadge, p.category === 'Member' ? styles.catMember : styles.catVisitor]}>
-                <Text style={[styles.catBadgeText, p.category === 'Member' ? styles.catMemberText : styles.catVisitorText]}>
-                  {p.category}
-                </Text>
-              </View>
-            </View>
+            <Text style={[styles.td, styles.colName, styles.name]} numberOfLines={2}>
+              {p.fullName}
+            </Text>
             <Text style={[styles.td, styles.colAge]}>{p.age}</Text>
             <View style={styles.colTime}>
               <Text style={styles.td}>{formatTime(p.addedAt)}</Text>
