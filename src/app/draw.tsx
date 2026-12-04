@@ -160,7 +160,7 @@ export default function DrawScreen() {
               </View>
 
               <ThemedButton
-                label="SHAKE"
+                label="SPIN ONLY"
                 variant="secondary"
                 size="md"
                 disabled={!canSpin}
@@ -169,7 +169,7 @@ export default function DrawScreen() {
               />
 
               <ThemedButton
-                label={isBusy ? 'SPINNING...' : 'SPIN'}
+                label={isBusy ? 'SPINNING...' : 'SPIN SELECT'}
                 variant="gold"
                 size="lg"
                 disabled={!canSpin}
