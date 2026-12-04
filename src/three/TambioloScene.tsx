@@ -178,7 +178,7 @@ export function TambioloScene({ participants, heroBall, phase, stepSpin }: Tambi
     const dx = x - lastPtrRef.current.x;
     const dy = y - lastPtrRef.current.y;
     lastPtrRef.current = { x, y };
-    orbitRef.current.yaw = Math.max(-1.1, Math.min(1.1, orbitRef.current.yaw - dx * 0.008));
+    orbitRef.current.yaw -= dx * 0.008;
     orbitRef.current.pitch = Math.max(-0.25, Math.min(0.65, orbitRef.current.pitch + dy * 0.006));
   }, [phase]);
 
