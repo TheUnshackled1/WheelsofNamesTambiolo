@@ -28,6 +28,7 @@ function SceneInner({ participants, heroBall, stepSpin, orbitRef }: SceneInnerPr
   const bodiesRef = useRef<Body[]>([]);
   const accumRef = useRef(0);
   const settleTimerRef = useRef(2.0);
+  const wasSpinningRef = useRef(false);
   const ejectOriginRef = useRef<{ id: string; x: number; y: number; z: number } | null>(null);
 
   const ballRadius = useMemo(() => ballRadiusFor(participants.length), [participants.length]);
@@ -75,12 +76,22 @@ function SceneInner({ participants, heroBall, stepSpin, orbitRef }: SceneInnerPr
 
     // Physics stepping
     const isSpinning = spin.phase === 'spinning' || spin.phase === 'stopping';
+    if (spin.phase === 'spinning' && !wasSpinningRef.current) {
+      // Initial scramble burst when SPIN ONLY or SPIN SELECT starts
+      for (const b of bodiesRef.current) {
+        b.vx += (Math.random() - 0.5) * 6;
+        b.vy += 2.5 + Math.random() * 4;
+        b.vz += (Math.random() - 0.5) * 6;
+      }
+    }
+    wasSpinningRef.current = spin.phase === 'spinning';
+
     if (isSpinning) settleTimerRef.current = 1.2;
     else settleTimerRef.current = Math.max(0, settleTimerRef.current - dt);
 
     if (isSpinning || settleTimerRef.current > 0) {
       accumRef.current = Math.min(accumRef.current + dt, 0.08);
-      const agitation = spin.phase === 'spinning' ? 7.5 : spin.phase === 'stopping' ? 2.0 : 0;
+      const agitation = spin.phase === 'spinning' ? 22 : spin.phase === 'stopping' ? 4 : 0;
       while (accumRef.current >= FIXED_DT) {
         stepDrum(bodiesRef.current, cfg, spin.omega, FIXED_DT, agitation);
         accumRef.current -= FIXED_DT;
