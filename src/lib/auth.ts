@@ -9,8 +9,8 @@ export const ROLE_ACCESS: Record<UserRole, readonly AppTemplate[]> = {
 };
 
 const PASSCODES: Record<UserRole, string> = {
-  USHER: 'wolm2026',
-  MEDIA: 'wolm2026',
+  USHER: 'usher2026',
+  MEDIA: 'media2026',
 };
 
 export function canAccess(role: UserRole | null, template: AppTemplate): boolean {

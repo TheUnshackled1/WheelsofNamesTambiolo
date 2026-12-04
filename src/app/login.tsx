@@ -107,8 +107,6 @@ export default function LoginScreen() {
               onPress={onSubmit}
               style={{ width: '100%' }}
             />
-
-            <Text style={styles.hint}>Default passcode: wolm2026</Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

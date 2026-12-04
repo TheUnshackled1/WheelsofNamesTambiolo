@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { canAccess, verifyCredentials } from '../src/lib/auth.ts';
 
 test('verifyCredentials validates USHER and MEDIA passcodes', () => {
-  assert.equal(verifyCredentials('USHER', 'wolm2026'), true);
-  assert.equal(verifyCredentials('MEDIA', ' wolm2026 '), true);
+  assert.equal(verifyCredentials('USHER', 'usher2026'), true);
+  assert.equal(verifyCredentials('MEDIA', ' media2026 '), true);
+  assert.equal(verifyCredentials('USHER', 'media2026'), false);
+  assert.equal(verifyCredentials('MEDIA', 'usher2026'), false);
   assert.equal(verifyCredentials('USHER', 'wrong'), false);
   assert.equal(verifyCredentials('MEDIA', ''), false);
 });
