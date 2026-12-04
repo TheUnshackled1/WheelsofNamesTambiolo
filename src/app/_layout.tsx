@@ -5,6 +5,7 @@ import { ActivityIndicator, Animated, Modal, StyleSheet, Text, View } from 'reac
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ThemedButton } from '@/components/ThemedButton';
+import { canAccess } from '@/lib/auth';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useRaffleStore } from '@/store/useRaffleStore';
 import { colors, fonts, radius } from '@/theme/colors';
@@ -50,6 +51,10 @@ export default function RootLayout() {
     if (!role && pathname !== '/login') {
       router.replace('/login');
     } else if (role && pathname === '/login') {
+      router.replace('/');
+    } else if (role && pathname === '/overall' && !canAccess(role, 'overall')) {
+      router.replace('/');
+    } else if (role && pathname === '/draw' && !canAccess(role, 'draw')) {
       router.replace('/');
     }
   }, [allReady, navState?.key, role, pathname]);

@@ -3,6 +3,7 @@ import { router, usePathname } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { canAccess } from '@/lib/auth';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useRaffleStore } from '@/store/useRaffleStore';
 import { colors, fonts, radius } from '@/theme/colors';
@@ -101,31 +102,35 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
             </View>
           </Pressable>
 
-          <Pressable
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isOverall }}
-            disabled={disabled}
-            onPress={() => go('/overall')}
-            style={[styles.sideItem, isOverall && styles.sideItemActive, disabled && styles.disabled]}
-          >
-            <Text style={[styles.sideItemText, isOverall && styles.sideItemTextActive]}>Overall</Text>
-            <View style={[styles.badge, isOverall && styles.badgeActive]}>
-              <Text style={[styles.badgeText, isOverall && styles.badgeTextActive]}>{overallCount}</Text>
-            </View>
-          </Pressable>
+          {canAccess(role, 'overall') ? (
+            <Pressable
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isOverall }}
+              disabled={disabled}
+              onPress={() => go('/overall')}
+              style={[styles.sideItem, isOverall && styles.sideItemActive, disabled && styles.disabled]}
+            >
+              <Text style={[styles.sideItemText, isOverall && styles.sideItemTextActive]}>Overall</Text>
+              <View style={[styles.badge, isOverall && styles.badgeActive]}>
+                <Text style={[styles.badgeText, isOverall && styles.badgeTextActive]}>{overallCount}</Text>
+              </View>
+            </Pressable>
+          ) : null}
 
-          <Pressable
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isDraw }}
-            disabled={disabled}
-            onPress={() => go('/draw')}
-            style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
-          >
-            <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>Tambiolo</Text>
-            <View style={[styles.badge, isDraw && styles.badgeActive]}>
-              <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
-            </View>
-          </Pressable>
+          {canAccess(role, 'draw') ? (
+            <Pressable
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isDraw }}
+              disabled={disabled}
+              onPress={() => go('/draw')}
+              style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
+            >
+              <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>Tambiolo</Text>
+              <View style={[styles.badge, isDraw && styles.badgeActive]}>
+                <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
+              </View>
+            </Pressable>
+          ) : null}
         </View>
 
         <View style={styles.sideFooter}>
@@ -231,31 +236,35 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
                 </View>
               </Pressable>
 
-              <Pressable
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isOverall }}
-                disabled={disabled}
-                onPress={() => go('/overall')}
-                style={[styles.sideItem, isOverall && styles.sideItemActive, disabled && styles.disabled]}
-              >
-                <Text style={[styles.sideItemText, isOverall && styles.sideItemTextActive]}>Overall</Text>
-                <View style={[styles.badge, isOverall && styles.badgeActive]}>
-                  <Text style={[styles.badgeText, isOverall && styles.badgeTextActive]}>{overallCount}</Text>
-                </View>
-              </Pressable>
+              {canAccess(role, 'overall') ? (
+                <Pressable
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isOverall }}
+                  disabled={disabled}
+                  onPress={() => go('/overall')}
+                  style={[styles.sideItem, isOverall && styles.sideItemActive, disabled && styles.disabled]}
+                >
+                  <Text style={[styles.sideItemText, isOverall && styles.sideItemTextActive]}>Overall</Text>
+                  <View style={[styles.badge, isOverall && styles.badgeActive]}>
+                    <Text style={[styles.badgeText, isOverall && styles.badgeTextActive]}>{overallCount}</Text>
+                  </View>
+                </Pressable>
+              ) : null}
 
-              <Pressable
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isDraw }}
-                disabled={disabled}
-                onPress={() => go('/draw')}
-                style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
-              >
-                <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>Tambiolo</Text>
-                <View style={[styles.badge, isDraw && styles.badgeActive]}>
-                  <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
-                </View>
-              </Pressable>
+              {canAccess(role, 'draw') ? (
+                <Pressable
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isDraw }}
+                  disabled={disabled}
+                  onPress={() => go('/draw')}
+                  style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
+                >
+                  <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>Tambiolo</Text>
+                  <View style={[styles.badge, isDraw && styles.badgeActive]}>
+                    <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
+                  </View>
+                </Pressable>
+              ) : null}
             </View>
 
             <View style={styles.sideFooter}>

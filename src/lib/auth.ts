@@ -2,10 +2,10 @@ export type UserRole = 'USHER' | 'MEDIA';
 
 export type AppTemplate = 'participants' | 'overall' | 'draw' | 'winners';
 
-/** Central per-role template permissions (both share full access for now). */
+/** Central per-role template permissions. */
 export const ROLE_ACCESS: Record<UserRole, readonly AppTemplate[]> = {
-  USHER: ['participants', 'overall', 'draw', 'winners'],
-  MEDIA: ['participants', 'overall', 'draw', 'winners'],
+  USHER: ['participants', 'overall', 'winners'],
+  MEDIA: ['participants', 'draw', 'winners'],
 };
 
 const PASSCODES: Record<UserRole, string> = {
