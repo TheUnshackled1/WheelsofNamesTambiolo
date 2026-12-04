@@ -4,17 +4,25 @@ import { verifyCredentials, type UserRole } from '@/lib/auth';
 
 const SESSION_KEY = 'auth_role';
 
+const WELCOME_NAMES: Record<UserRole, string> = {
+  USHER: 'Khey',
+  MEDIA: 'Kyam',
+};
+
 interface AuthState {
   ready: boolean;
   role: UserRole | null;
+  welcomeName: string | null;
   init: () => Promise<void>;
   login: (role: UserRole, passcode: string) => Promise<boolean>;
   logout: () => Promise<void>;
+  dismissWelcome: () => void;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   ready: false,
   role: null,
+  welcomeName: null,
 
   init: async () => {
     if (get().ready) return;
@@ -30,12 +38,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   login: async (role, passcode) => {
     if (!verifyCredentials(role, passcode)) return false;
     await db.setSetting(SESSION_KEY, role).catch(console.error);
-    set({ role });
+    set({ role, welcomeName: WELCOME_NAMES[role] });
     return true;
   },
 
   logout: async () => {
     await db.setSetting(SESSION_KEY, null).catch(console.error);
-    set({ role: null });
+    set({ role: null, welcomeName: null });
   },
+
+  dismissWelcome: () => set({ welcomeName: null }),
 }));

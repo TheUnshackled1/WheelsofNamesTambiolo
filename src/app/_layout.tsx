@@ -1,18 +1,21 @@
 import { Stack, router, usePathname, useRootNavigationState } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Modal, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { ThemedButton } from '@/components/ThemedButton';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useRaffleStore } from '@/store/useRaffleStore';
-import { colors } from '@/theme/colors';
+import { colors, fonts, radius } from '@/theme/colors';
 
 export default function RootLayout() {
   const ready = useRaffleStore((s) => s.ready);
   const initRaffle = useRaffleStore((s) => s.init);
   const authReady = useAuthStore((s) => s.ready);
   const role = useAuthStore((s) => s.role);
+  const welcomeName = useAuthStore((s) => s.welcomeName);
+  const dismissWelcome = useAuthStore((s) => s.dismissWelcome);
   const initAuth = useAuthStore((s) => s.init);
 
   const pathname = usePathname();
@@ -52,6 +55,18 @@ export default function RootLayout() {
             <Stack.Screen name="draw" options={{ title: 'Tambiolo · Draw' }} />
           </Stack>
           <ConfirmDialog />
+          <Modal visible={Boolean(welcomeName)} transparent animationType="fade" onRequestClose={dismissWelcome}>
+            <View style={styles.modalBackdrop}>
+              <View style={styles.modalCard}>
+                <Text style={styles.modalIcon}>👋</Text>
+                <Text style={styles.modalTitle}>Welcome {welcomeName}!</Text>
+                <Text style={styles.modalText}>
+                  You are signed in as {role ?? 'USER'}.
+                </Text>
+                <ThemedButton label="Continue" variant="gold" onPress={dismissWelcome} style={{ minWidth: 140 }} />
+              </View>
+            </View>
+          </Modal>
         </>
       ) : (
         <View style={styles.loading}>
@@ -64,4 +79,25 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bgDeep },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: colors.overlay,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: colors.bgSurface,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.gold,
+    padding: 22,
+    alignItems: 'center',
+    gap: 12,
+  },
+  modalIcon: { fontSize: 34 },
+  modalTitle: { color: colors.gold, fontFamily: fonts.serif, fontSize: 22, textAlign: 'center' },
+  modalText: { color: colors.ivory, fontFamily: fonts.sans, fontSize: 14, textAlign: 'center' },
 });
