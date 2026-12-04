@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Background } from '@/components/Background';
+import { CategoryPieChart } from '@/components/CategoryPieChart';
 import { Navbar } from '@/components/Navbar';
 import { SearchInput } from '@/components/SearchInput';
 import { WinnersModal } from '@/components/WinnersModal';
@@ -47,6 +48,11 @@ export default function OverallScreen() {
 
   const memberCount = useMemo(() => entries.filter((e) => e.category === 'Member').length, [entries]);
   const visitorCount = useMemo(() => entries.filter((e) => e.category === 'Visitor').length, [entries]);
+  const averageAge = useMemo(() => {
+    if (entries.length === 0) return null;
+    const sum = entries.reduce((acc, e) => acc + e.age, 0);
+    return Math.round((sum / entries.length) * 10) / 10;
+  }, [entries]);
 
   const filtered = useMemo(() => {
     const byCat = filter === 'All' ? entries : entries.filter((e) => e.category === filter);
@@ -68,7 +74,7 @@ export default function OverallScreen() {
         <View style={styles.main}>
           <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: 22, paddingBottom: insets.bottom + 32 }]}>
             <View style={styles.container}>
-              <Text style={styles.pageTitle}>Overall Attendance</Text>
+              <Text style={styles.pageTitle}>OVERALL ATTENDANCE</Text>
 
               {/* Summary cards */}
               <View style={styles.summaryRow}>
@@ -85,6 +91,14 @@ export default function OverallScreen() {
                   <Text style={styles.summaryLabel}>VISITORS</Text>
                 </View>
               </View>
+
+              {/* Descriptive Analytics Pie Chart */}
+              <CategoryPieChart
+                memberCount={memberCount}
+                visitorCount={visitorCount}
+                winnerCount={winners.length}
+                averageAge={averageAge}
+              />
 
               {/* Filter tabs */}
               <View style={styles.filterRow}>
@@ -165,7 +179,7 @@ const styles = StyleSheet.create({
   main: { flex: 1 },
   scroll: { paddingHorizontal: 16, flexGrow: 1 },
   container: { width: '100%', maxWidth: 920, alignSelf: 'center', gap: 16 },
-  pageTitle: { color: colors.ivory, fontFamily: fonts.serif, fontSize: 24, letterSpacing: 1, textAlign: 'center' },
+  pageTitle: { color: colors.ivory, fontFamily: fonts.serif, fontSize: 24, fontWeight: '700', letterSpacing: 1.5, textAlign: 'center' },
   pageSub: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 13, textAlign: 'center', marginTop: -8 },
   summaryRow: { flexDirection: 'row', gap: 10 },
   summaryCard: {
