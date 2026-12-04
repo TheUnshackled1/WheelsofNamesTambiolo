@@ -72,7 +72,6 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
           <Pressable onPress={() => go('/')} disabled={disabled} style={styles.sideBrand}>
             <Image source={brandImage} style={styles.sideLogo} contentFit="cover" />
             <View style={{ flexShrink: 1 }}>
-              <Text style={styles.title} numberOfLines={1}>TAMBIOLO</Text>
               <Text style={styles.subtitle}>WOLM TALISAY</Text>
             </View>
           </Pressable>
@@ -89,7 +88,6 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
         </View>
 
         <View style={styles.sideNav}>
-          <Text style={styles.navLabel}>TEMPLATES</Text>
           <Pressable
             accessibilityRole="tab"
             accessibilityState={{ selected: isParticipants }}
@@ -97,7 +95,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
             onPress={() => go('/')}
             style={[styles.sideItem, isParticipants && styles.sideItemActive, disabled && styles.disabled]}
           >
-            <Text style={[styles.sideItemText, isParticipants && styles.sideItemTextActive]}>Participants</Text>
+            <Text style={[styles.sideItemText, isParticipants && styles.sideItemTextActive]}>REGISTRATION</Text>
             <View style={[styles.badge, isParticipants && styles.badgeActive]}>
               <Text style={[styles.badgeText, isParticipants && styles.badgeTextActive]}>{participantCount}</Text>
             </View>
@@ -180,7 +178,6 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
             <Pressable onPress={() => go('/')} disabled={disabled} style={styles.brand}>
               <Image source={brandImage} style={styles.logo} contentFit="cover" />
               <View>
-                <Text style={styles.title} numberOfLines={1}>TAMBIOLO</Text>
                 <Text style={styles.subtitle}>WOLM TALISAY</Text>
               </View>
             </Pressable>
@@ -206,7 +203,6 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
               <View style={styles.sideBrand}>
                 <Image source={brandImage} style={styles.sideLogo} contentFit="cover" />
                 <View style={{ flexShrink: 1 }}>
-                  <Text style={styles.title} numberOfLines={1}>TAMBIOLO</Text>
                   <Text style={styles.subtitle}>WOLM TALISAY</Text>
                 </View>
               </View>
@@ -222,7 +218,6 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
             </View>
 
             <View style={styles.sideNav}>
-              <Text style={styles.navLabel}>TEMPLATES</Text>
               <Pressable
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isParticipants }}
@@ -230,7 +225,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
                 onPress={() => go('/')}
                 style={[styles.sideItem, isParticipants && styles.sideItemActive, disabled && styles.disabled]}
               >
-                <Text style={[styles.sideItemText, isParticipants && styles.sideItemTextActive]}>Participants</Text>
+                <Text style={[styles.sideItemText, isParticipants && styles.sideItemTextActive]}>REGISTRATION</Text>
                 <View style={[styles.badge, isParticipants && styles.badgeActive]}>
                   <Text style={[styles.badgeText, isParticipants && styles.badgeTextActive]}>{participantCount}</Text>
                 </View>
