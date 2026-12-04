@@ -45,11 +45,15 @@ async function migrate(db: SQLite.SQLiteDatabase) {
     `);
   }
   if (version < 2) {
-    await db.execAsync(`
-      ALTER TABLE participants ADD COLUMN category TEXT NOT NULL DEFAULT 'Member';
-      ALTER TABLE winners ADD COLUMN category TEXT NOT NULL DEFAULT 'Member';
-      PRAGMA user_version = 2;
-    `);
+    const pCols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(participants)');
+    if (!pCols.some((c) => c.name === 'category')) {
+      await db.execAsync(`ALTER TABLE participants ADD COLUMN category TEXT NOT NULL DEFAULT 'Member';`);
+    }
+    const wCols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(winners)');
+    if (!wCols.some((c) => c.name === 'category')) {
+      await db.execAsync(`ALTER TABLE winners ADD COLUMN category TEXT NOT NULL DEFAULT 'Member';`);
+    }
+    await db.execAsync('PRAGMA user_version = 2;');
   }
   if (version < 3) {
     await db.execAsync(`
