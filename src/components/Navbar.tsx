@@ -3,6 +3,7 @@ import { router, usePathname } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useRaffleStore } from '@/store/useRaffleStore';
 import { colors, fonts, radius } from '@/theme/colors';
 
@@ -23,6 +24,8 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
 
   const participants = useRaffleStore((s) => s.participants);
   const winners = useRaffleStore((s) => s.winners);
+  const role = useAuthStore((s) => s.role);
+  const logout = useAuthStore((s) => s.logout);
   const participantCount = participants.length;
   const memberCount = participants.filter((p) => p.category === 'Member').length;
   const overallCount = participants.length + winners.length;
@@ -37,6 +40,13 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
     setMobileOpen(false);
     if ((target === '/draw' && isDraw) || (target === '/overall' && isOverall) || (target === '/' && isParticipants)) return;
     router.replace(target);
+  };
+
+  const onLogout = async () => {
+    if (disabled) return;
+    setMobileOpen(false);
+    await logout();
+    router.replace('/login');
   };
 
   if (isSidebar) {
@@ -120,18 +130,35 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
           </Pressable>
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`View winners (${winnerCount})`}
-          disabled={disabled}
-          onPress={onOpenWinners}
-          style={[styles.sideWinners, disabled && styles.disabled]}
-        >
-          <Text style={styles.winnersText}>🏆 Winners</Text>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{winnerCount}</Text>
+        <View style={styles.sideFooter}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`View winners (${winnerCount})`}
+            disabled={disabled}
+            onPress={onOpenWinners}
+            style={[styles.sideWinners, disabled && styles.disabled]}
+          >
+            <Text style={styles.winnersText}>🏆 Winners</Text>
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{winnerCount}</Text>
+            </View>
+          </Pressable>
+
+          <View style={styles.userRow}>
+            <View style={styles.rolePill}>
+              <Text style={styles.rolePillText}>{role ?? 'USER'}</Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Log out"
+              disabled={disabled}
+              onPress={onLogout}
+              style={[styles.logoutBtn, disabled && styles.disabled]}
+            >
+              <Text style={styles.logoutText}>Log out</Text>
+            </Pressable>
           </View>
-        </Pressable>
+        </View>
       </View>
     );
   }
@@ -236,21 +263,38 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
               </Pressable>
             </View>
 
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`View winners (${winnerCount})`}
-              disabled={disabled}
-              onPress={() => {
-                setMobileOpen(false);
-                onOpenWinners();
-              }}
-              style={[styles.sideWinners, disabled && styles.disabled]}
-            >
-              <Text style={styles.winnersText}>🏆 Winners</Text>
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{winnerCount}</Text>
+            <View style={styles.sideFooter}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`View winners (${winnerCount})`}
+                disabled={disabled}
+                onPress={() => {
+                  setMobileOpen(false);
+                  onOpenWinners();
+                }}
+                style={[styles.sideWinners, disabled && styles.disabled]}
+              >
+                <Text style={styles.winnersText}>🏆 Winners</Text>
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{winnerCount}</Text>
+                </View>
+              </Pressable>
+
+              <View style={styles.userRow}>
+                <View style={styles.rolePill}>
+                  <Text style={styles.rolePillText}>{role ?? 'USER'}</Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Log out"
+                  disabled={disabled}
+                  onPress={onLogout}
+                  style={[styles.logoutBtn, disabled && styles.disabled]}
+                >
+                  <Text style={styles.logoutText}>Log out</Text>
+                </Pressable>
               </View>
-            </Pressable>
+            </View>
           </View>
         </View>
       ) : null}
@@ -380,6 +424,46 @@ const styles = StyleSheet.create({
   },
   badgeTextActive: {
     color: colors.bgDeep,
+  },
+  sideFooter: {
+    gap: 10,
+  },
+  userRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(107,101,94,0.3)',
+  },
+  rolePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(232,149,74,0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(232,149,74,0.45)',
+  },
+  rolePillText: {
+    color: colors.gold,
+    fontFamily: fonts.sans,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1,
+  },
+  logoutBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.danger,
+  },
+  logoutText: {
+    color: '#E58B7F',
+    fontFamily: fonts.sans,
+    fontSize: 12,
+    fontWeight: '700',
   },
   sideWinners: {
     flexDirection: 'row',

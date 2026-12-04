@@ -51,6 +51,15 @@ async function migrate(db: SQLite.SQLiteDatabase) {
       PRAGMA user_version = 2;
     `);
   }
+  if (version < 3) {
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS app_settings (
+        key TEXT PRIMARY KEY NOT NULL,
+        value TEXT
+      );
+      PRAGMA user_version = 3;
+    `);
+  }
 }
 
 interface ParticipantRow {
@@ -188,4 +197,19 @@ export async function restoreWinner(w: Winner): Promise<void> {
 export async function deleteAllWinners(): Promise<void> {
   const db = await getDb();
   await db.runAsync('DELETE FROM winners');
+}
+
+export async function getSetting(key: string): Promise<string | null> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ value: string | null }>('SELECT value FROM app_settings WHERE key = ?', key);
+  return row?.value ?? null;
+}
+
+export async function setSetting(key: string, value: string | null): Promise<void> {
+  const db = await getDb();
+  if (value === null) {
+    await db.runAsync('DELETE FROM app_settings WHERE key = ?', key);
+  } else {
+    await db.runAsync('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)', key, value);
+  }
 }
