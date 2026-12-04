@@ -15,7 +15,9 @@ export default function RootLayout() {
   const authReady = useAuthStore((s) => s.ready);
   const role = useAuthStore((s) => s.role);
   const welcomeName = useAuthStore((s) => s.welcomeName);
+  const goodbyeName = useAuthStore((s) => s.goodbyeName);
   const dismissWelcome = useAuthStore((s) => s.dismissWelcome);
+  const dismissGoodbye = useAuthStore((s) => s.dismissGoodbye);
   const initAuth = useAuthStore((s) => s.init);
 
   const pathname = usePathname();
@@ -23,15 +25,18 @@ export default function RootLayout() {
   const welcomeScale = useRef(new Animated.Value(0.86)).current;
   const welcomeOpacity = useRef(new Animated.Value(0)).current;
 
+  const modalName = welcomeName ?? goodbyeName;
+  const isGoodbye = !welcomeName && Boolean(goodbyeName);
+
   useEffect(() => {
-    if (!welcomeName) return;
+    if (!modalName) return;
     welcomeScale.setValue(0.86);
     welcomeOpacity.setValue(0);
     Animated.parallel([
       Animated.spring(welcomeScale, { toValue: 1, friction: 6, tension: 85, useNativeDriver: true }),
       Animated.timing(welcomeOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
     ]).start();
-  }, [welcomeName, welcomeScale, welcomeOpacity]);
+  }, [modalName, welcomeScale, welcomeOpacity]);
 
   useEffect(() => {
     initRaffle();
@@ -67,15 +72,27 @@ export default function RootLayout() {
             <Stack.Screen name="draw" options={{ title: 'Tambiolo · Draw' }} />
           </Stack>
           <ConfirmDialog />
-          <Modal visible={Boolean(welcomeName)} transparent animationType="none" onRequestClose={dismissWelcome}>
+          <Modal
+            visible={Boolean(modalName)}
+            transparent
+            animationType="none"
+            onRequestClose={isGoodbye ? dismissGoodbye : dismissWelcome}
+          >
             <View style={styles.modalBackdrop}>
               <Animated.View style={[styles.modalCard, { opacity: welcomeOpacity, transform: [{ scale: welcomeScale }] }]}>
-                <Text style={styles.modalIcon}>👋</Text>
-                <Text style={styles.modalTitle}>Welcome {welcomeName}!</Text>
-                <Text style={styles.modalText}>
-                  You are signed in as {role ?? 'USER'}.
+                <Text style={styles.modalIcon}>{isGoodbye ? '👋' : '👋'}</Text>
+                <Text style={styles.modalTitle}>
+                  {isGoodbye ? `Goodbye ${modalName}!` : `Welcome ${modalName}!`}
                 </Text>
-                <ThemedButton label="Continue" variant="gold" onPress={dismissWelcome} style={{ minWidth: 140 }} />
+                <Text style={styles.modalText}>
+                  {isGoodbye ? 'You have been signed out.' : `You are signed in as ${role ?? 'USER'}.`}
+                </Text>
+                <ThemedButton
+                  label={isGoodbye ? 'OK' : 'Continue'}
+                  variant="gold"
+                  onPress={isGoodbye ? dismissGoodbye : dismissWelcome}
+                  style={{ minWidth: 140 }}
+                />
               </Animated.View>
             </View>
           </Modal>

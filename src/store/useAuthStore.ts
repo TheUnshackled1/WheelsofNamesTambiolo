@@ -13,16 +13,19 @@ interface AuthState {
   ready: boolean;
   role: UserRole | null;
   welcomeName: string | null;
+  goodbyeName: string | null;
   init: () => Promise<void>;
   login: (role: UserRole, passcode: string) => Promise<boolean>;
   logout: () => Promise<void>;
   dismissWelcome: () => void;
+  dismissGoodbye: () => void;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   ready: false,
   role: null,
   welcomeName: null,
+  goodbyeName: null,
 
   init: async () => {
     if (get().ready) return;
@@ -38,14 +41,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   login: async (role, passcode) => {
     if (!verifyCredentials(role, passcode)) return false;
     await db.setSetting(SESSION_KEY, role).catch(console.error);
-    set({ role, welcomeName: WELCOME_NAMES[role] });
+    set({ role, welcomeName: WELCOME_NAMES[role], goodbyeName: null });
     return true;
   },
 
   logout: async () => {
+    const current = get().role;
     await db.setSetting(SESSION_KEY, null).catch(console.error);
-    set({ role: null, welcomeName: null });
+    set({ role: null, welcomeName: null, goodbyeName: current ? WELCOME_NAMES[current] : null });
   },
 
   dismissWelcome: () => set({ welcomeName: null }),
+  dismissGoodbye: () => set({ goodbyeName: null }),
 }));
