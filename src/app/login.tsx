@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Background } from '@/components/Background';
 import { ThemedButton } from '@/components/ThemedButton';
@@ -21,6 +21,7 @@ export default function LoginScreen() {
   const [selectedRole, setSelectedRole] = useState<UserRole>('USHER');
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
+  const [errorModal, setErrorModal] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const onSubmit = async () => {
@@ -33,6 +34,7 @@ export default function LoginScreen() {
       const ok = await login(selectedRole, passcode);
       if (!ok) {
         setError('Incorrect passcode. Please try again.');
+        setErrorModal(true);
         return;
       }
       setError('');
@@ -110,6 +112,22 @@ export default function LoginScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <Modal visible={errorModal} transparent animationType="fade" onRequestClose={() => setErrorModal(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalIcon}>⚠️</Text>
+            <Text style={styles.modalTitle}>Incorrect Passcode</Text>
+            <Text style={styles.modalText}>Incorrect passcode. Please try again.</Text>
+            <ThemedButton
+              label="OK"
+              variant="gold"
+              onPress={() => setErrorModal(false)}
+              style={{ minWidth: 120 }}
+            />
+          </View>
+        </View>
+      </Modal>
     </Background>
   );
 }
@@ -251,4 +269,25 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
   },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: colors.overlay,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: colors.bgSurface,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.amber,
+    padding: 22,
+    alignItems: 'center',
+    gap: 12,
+  },
+  modalIcon: { fontSize: 32 },
+  modalTitle: { color: colors.gold, fontFamily: fonts.serif, fontSize: 20, textAlign: 'center' },
+  modalText: { color: colors.ivory, fontFamily: fonts.sans, fontSize: 14, textAlign: 'center', lineHeight: 20 },
 });
