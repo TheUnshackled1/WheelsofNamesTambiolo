@@ -76,19 +76,6 @@ export function CategoryPieChart({ memberCount, visitorCount, winnerCount, avera
               {visitorCount} <Text style={styles.legendPct}>({visitorPct}%)</Text>
             </Text>
           </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.statsRow}>
-            <View style={styles.statChip}>
-              <Text style={styles.statLabel}>AVERAGE AGE</Text>
-              <Text style={styles.statVal}>{averageAge !== null ? `${averageAge} yrs` : '—'}</Text>
-            </View>
-            <View style={styles.statChip}>
-              <Text style={styles.statLabel}>WINNERS DRAWN</Text>
-              <Text style={styles.statVal}>{winnerCount}</Text>
-            </View>
-          </View>
         </View>
       </View>
     </View>
