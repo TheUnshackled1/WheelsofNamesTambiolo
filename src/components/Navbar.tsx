@@ -110,7 +110,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
               onPress={() => go('/overall')}
               style={[styles.sideItem, isOverall && styles.sideItemActive, disabled && styles.disabled]}
             >
-              <Text style={[styles.sideItemText, isOverall && styles.sideItemTextActive]}>Overall</Text>
+              <Text style={[styles.sideItemText, isOverall && styles.sideItemTextActive]}>OVERALL</Text>
               <View style={[styles.badge, isOverall && styles.badgeActive]}>
                 <Text style={[styles.badgeText, isOverall && styles.badgeTextActive]}>{overallCount}</Text>
               </View>
@@ -125,7 +125,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
               onPress={() => go('/draw')}
               style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
             >
-              <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>Tambiolo</Text>
+              <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>TAMBIOLO</Text>
               <View style={[styles.badge, isDraw && styles.badgeActive]}>
                 <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
               </View>
@@ -141,7 +141,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
             onPress={onOpenWinners}
             style={[styles.sideWinners, disabled && styles.disabled]}
           >
-            <Text style={styles.winnersText}>🏆 Winners</Text>
+            <Text style={styles.winnersText}>🏆 WINNERS</Text>
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{winnerCount}</Text>
             </View>
@@ -244,7 +244,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
                   onPress={() => go('/overall')}
                   style={[styles.sideItem, isOverall && styles.sideItemActive, disabled && styles.disabled]}
                 >
-                  <Text style={[styles.sideItemText, isOverall && styles.sideItemTextActive]}>Overall</Text>
+                  <Text style={[styles.sideItemText, isOverall && styles.sideItemTextActive]}>OVERALL</Text>
                   <View style={[styles.badge, isOverall && styles.badgeActive]}>
                     <Text style={[styles.badgeText, isOverall && styles.badgeTextActive]}>{overallCount}</Text>
                   </View>
@@ -259,7 +259,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
                   onPress={() => go('/draw')}
                   style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
                 >
-                  <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>Tambiolo</Text>
+                  <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>TAMBIOLO</Text>
                   <View style={[styles.badge, isDraw && styles.badgeActive]}>
                     <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
                   </View>
@@ -278,7 +278,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
                 }}
                 style={[styles.sideWinners, disabled && styles.disabled]}
               >
-                <Text style={styles.winnersText}>🏆 Winners</Text>
+                <Text style={styles.winnersText}>🏆 WINNERS</Text>
                 <View style={styles.badge}>
                   <Text style={styles.badgeText}>{winnerCount}</Text>
                 </View>
