@@ -113,7 +113,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
             onPress={() => go('/draw')}
             style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
           >
-            <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>3D Tambiolo</Text>
+            <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>Tambiolo</Text>
             <View style={[styles.badge, isDraw && styles.badgeActive]}>
               <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
             </View>
@@ -229,7 +229,7 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
                 onPress={() => go('/draw')}
                 style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
               >
-                <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>3D Tambiolo</Text>
+                <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>Tambiolo</Text>
                 <View style={[styles.badge, isDraw && styles.badgeActive]}>
                   <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
                 </View>

@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Background } from '@/components/Background';
 import { Navbar } from '@/components/Navbar';
@@ -12,7 +12,7 @@ import { pickWinner } from '@/lib/secureRandom';
 import { useRaffleStore } from '@/store/useRaffleStore';
 import { colors, fonts, radius } from '@/theme/colors';
 import { TambioloScene } from '@/three/TambioloScene';
-import { useSpinController } from '@/three/useSpinController';
+import { useSpinController, type SpinDuration } from '@/three/useSpinController';
 import type { Participant, Winner } from '@/types';
 
 export default function DrawScreen() {
@@ -26,6 +26,8 @@ export default function DrawScreen() {
   const [revealedWinner, setRevealedWinner] = useState<Winner | null>(null);
   const [heroBall, setHeroBall] = useState<Participant | null>(null);
   const [showWinners, setShowWinners] = useState(false);
+  const [spinDuration, setSpinDuration] = useState<SpinDuration>(3);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const participantsRef = useRef(participants);
   participantsRef.current = participants;
@@ -55,9 +57,10 @@ export default function DrawScreen() {
     }
     setHeroBall(null);
     setRevealedWinner(null);
+    setDropdownOpen(false);
     const chosen = pickWinner(participants);
-    startSpin(chosen.id);
-  }, [participants, isBusy, startSpin]);
+    startSpin(chosen.id, spinDuration);
+  }, [participants, isBusy, startSpin, spinDuration]);
 
   const onCloseReveal = useCallback(() => {
     setRevealedWinner(null);
@@ -75,8 +78,8 @@ export default function DrawScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     }
     const chosen = pickWinner(pool);
-    startSpin(chosen.id);
-  }, [resetToIdle, startSpin]);
+    startSpin(chosen.id, spinDuration);
+  }, [resetToIdle, startSpin, spinDuration]);
 
   return (
     <Background imageOpacity={0.18}>
@@ -115,15 +118,48 @@ export default function DrawScreen() {
               </Text>
             </View>
 
-            <ThemedButton
-              label={isBusy ? 'SPINNING...' : 'SPIN'}
-              variant="gold"
-              size="lg"
-              disabled={!canSpin}
-              loading={isBusy}
-              onPress={onSpinPress}
-              style={styles.spinBtn}
-            />
+            <View style={styles.spinRow}>
+              <View style={styles.dropdownWrap}>
+                {dropdownOpen ? (
+                  <View style={styles.dropdownMenu}>
+                    {([3, 5, 10] as const).map((sec) => {
+                      const active = spinDuration === sec;
+                      return (
+                        <Pressable
+                          key={sec}
+                          onPress={() => {
+                            setSpinDuration(sec);
+                            setDropdownOpen(false);
+                          }}
+                          style={[styles.dropdownItem, active && styles.dropdownItemActive]}
+                        >
+                          <Text style={[styles.dropdownItemText, active && styles.dropdownItemTextActive]}>{sec}s</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                ) : null}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Select spin duration"
+                  disabled={isBusy}
+                  onPress={() => setDropdownOpen((o) => !o)}
+                  style={[styles.dropdownBtn, isBusy && { opacity: 0.45 }]}
+                >
+                  <Text style={styles.dropdownText}>{spinDuration}s ▾</Text>
+                </Pressable>
+              </View>
+
+              <ThemedButton
+                label={isBusy ? 'SPINNING...' : 'SPIN'}
+                variant="gold"
+                size="lg"
+                disabled={!canSpin}
+                loading={isBusy}
+                onPress={onSpinPress}
+                style={styles.spinBtn}
+              />
+            </View>
           </View>
         </View>
       </View>
@@ -208,7 +244,62 @@ const styles = StyleSheet.create({
     fontFamily: fonts.sans,
     fontSize: 13,
   },
+  spinRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    zIndex: 20,
+  },
+  dropdownWrap: {
+    position: 'relative',
+  },
+  dropdownBtn: {
+    backgroundColor: colors.bgElevated,
+    borderColor: colors.amber,
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: 16,
+    paddingVertical: 15,
+    minWidth: 78,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dropdownText: {
+    color: colors.gold,
+    fontFamily: fonts.sans,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  dropdownMenu: {
+    position: 'absolute',
+    bottom: 58,
+    left: 0,
+    right: 0,
+    backgroundColor: colors.bgSurface,
+    borderColor: colors.amber,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    zIndex: 30,
+  },
+  dropdownItem: {
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+  dropdownItemActive: {
+    backgroundColor: colors.amber,
+  },
+  dropdownItemText: {
+    color: colors.ivory,
+    fontFamily: fonts.sans,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  dropdownItemTextActive: {
+    color: colors.bgDeep,
+  },
   spinBtn: {
-    minWidth: 230,
+    minWidth: 190,
   },
 });

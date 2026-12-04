@@ -6,6 +6,8 @@ export type SpinPhase = 'idle' | 'spinning' | 'stopping' | 'ejecting' | 'reveale
 // Angle where the drum's hinged door faces toward the front-bottom-right camera.
 const DOOR_STOP_ANGLE = 0.25;
 
+export type SpinDuration = 3 | 5 | 10;
+
 export interface SpinRuntime {
   phase: SpinPhase;
   phaseTime: number;
@@ -14,6 +16,9 @@ export interface SpinRuntime {
   doorOpen: number;
   ejectProgress: number;
   winnerId: string | null;
+  accelSec: number;
+  cruiseSec: number;
+  minDecelSec: number;
   stopStartAngle: number;
   stopStartOmega: number;
   stopDistance: number;
@@ -32,6 +37,9 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
     doorOpen: 0,
     ejectProgress: 0,
     winnerId: null,
+    accelSec: spinTiming.accelSec,
+    cruiseSec: spinTiming.cruiseSec,
+    minDecelSec: spinTiming.minDecelSec,
     stopStartAngle: DOOR_STOP_ANGLE,
     stopStartOmega: 0,
     stopDistance: 0,
@@ -41,9 +49,14 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
   const onRevealRef = useRef(onReveal);
   onRevealRef.current = onReveal;
 
-  const startSpin = useCallback((pickedWinnerId: string) => {
+  const startSpin = useCallback((pickedWinnerId: string, durationSec: SpinDuration = 3) => {
     const s = stateRef.current;
     if (s.phase !== 'idle' && s.phase !== 'revealed') return false;
+    const accel = durationSec === 3 ? 0.5 : durationSec === 5 ? 0.6 : 0.8;
+    const decel = durationSec === 3 ? 1.4 : durationSec === 5 ? 1.6 : 1.8;
+    s.accelSec = accel;
+    s.minDecelSec = decel;
+    s.cruiseSec = Math.max(0.5, durationSec - accel - decel);
     s.phase = 'spinning';
     s.phaseTime = 0;
     s.omega = 0;
@@ -73,16 +86,16 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
     s.phaseTime += dt;
 
     if (s.phase === 'spinning') {
-      const { accelSec, cruiseSec, maxOmega, minDecelSec } = spinTiming;
-      if (s.phaseTime < accelSec) {
-        s.omega = maxOmega * easeInOutCubic(s.phaseTime / accelSec);
+      const { maxOmega } = spinTiming;
+      if (s.phaseTime < s.accelSec) {
+        s.omega = maxOmega * easeInOutCubic(s.phaseTime / s.accelSec);
       } else {
         s.omega = maxOmega;
       }
       s.drumAngle += s.omega * dt;
 
-      if (s.phaseTime >= accelSec + cruiseSec) {
-        const plan = planStop(s.drumAngle, s.omega, DOOR_STOP_ANGLE, minDecelSec);
+      if (s.phaseTime >= s.accelSec + s.cruiseSec) {
+        const plan = planStop(s.drumAngle, s.omega, DOOR_STOP_ANGLE, s.minDecelSec);
         s.phase = 'stopping';
         s.phaseTime = 0;
         s.stopStartAngle = s.drumAngle;
