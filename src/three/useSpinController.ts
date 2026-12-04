@@ -7,9 +7,11 @@ export type SpinPhase = 'idle' | 'spinning' | 'stopping' | 'ejecting' | 'reveale
 const DOOR_STOP_ANGLE = 0.25;
 
 export type SpinDuration = 3 | 5 | 10;
+export type SpinMode = 'spin' | 'shake';
 
 export interface SpinRuntime {
   phase: SpinPhase;
+  mode: SpinMode;
   phaseTime: number;
   drumAngle: number;
   omega: number;
@@ -31,6 +33,7 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
 
   const stateRef = useRef<SpinRuntime>({
     phase: 'idle',
+    mode: 'spin',
     phaseTime: 0,
     drumAngle: DOOR_STOP_ANGLE,
     omega: 0,
@@ -54,6 +57,7 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
     if (s.phase !== 'idle' && s.phase !== 'revealed') return false;
     const accel = durationSec === 3 ? 0.5 : durationSec === 5 ? 0.6 : 0.8;
     const decel = durationSec === 3 ? 1.4 : durationSec === 5 ? 1.6 : 1.8;
+    s.mode = 'spin';
     s.accelSec = accel;
     s.minDecelSec = decel;
     s.cruiseSec = Math.max(0.5, durationSec - accel - decel);
@@ -64,6 +68,26 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
     s.ejectProgress = 0;
     s.winnerId = pickedWinnerId;
     setWinnerId(pickedWinnerId);
+    setPhase('spinning');
+    return true;
+  }, []);
+
+  const startShake = useCallback((durationSec: SpinDuration = 3) => {
+    const s = stateRef.current;
+    if (s.phase !== 'idle' && s.phase !== 'revealed') return false;
+    const accel = durationSec === 3 ? 0.5 : durationSec === 5 ? 0.6 : 0.8;
+    const decel = durationSec === 3 ? 1.4 : durationSec === 5 ? 1.6 : 1.8;
+    s.mode = 'shake';
+    s.accelSec = accel;
+    s.minDecelSec = decel;
+    s.cruiseSec = Math.max(0.5, durationSec - accel - decel);
+    s.phase = 'spinning';
+    s.phaseTime = 0;
+    s.omega = 0;
+    s.doorOpen = 0;
+    s.ejectProgress = 0;
+    s.winnerId = null;
+    setWinnerId(null);
     setPhase('spinning');
     return true;
   }, []);
@@ -112,9 +136,15 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
       if (s.phaseTime >= s.stopDuration) {
         s.drumAngle = wrapAngle(DOOR_STOP_ANGLE);
         s.omega = 0;
-        s.phase = 'ejecting';
-        s.phaseTime = 0;
-        setPhase('ejecting');
+        if (s.mode === 'shake') {
+          s.phase = 'idle';
+          s.phaseTime = 0;
+          setPhase('idle');
+        } else {
+          s.phase = 'ejecting';
+          s.phaseTime = 0;
+          setPhase('ejecting');
+        }
       }
     } else if (s.phase === 'ejecting') {
       // First 0.45s: swing door open; 0.25s..1.25s: winner ball emerges out toward camera.
@@ -136,5 +166,5 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
     return s;
   }, []);
 
-  return { phase, winnerId, stateRef, startSpin, resetToIdle, step };
+  return { phase, winnerId, stateRef, startSpin, startShake, resetToIdle, step };
 }

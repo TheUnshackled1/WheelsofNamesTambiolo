@@ -45,7 +45,7 @@ export default function DrawScreen() {
     [recordWinner],
   );
 
-  const { phase, startSpin, resetToIdle, step } = useSpinController(handleReveal);
+  const { phase, startSpin, startShake, resetToIdle, step } = useSpinController(handleReveal);
 
   const isBusy = phase === 'spinning' || phase === 'stopping' || phase === 'ejecting';
   const canSpin = !isBusy && participants.length > 0 && !revealedWinner;
@@ -61,6 +61,15 @@ export default function DrawScreen() {
     const chosen = pickWinner(participants);
     startSpin(chosen.id, spinDuration);
   }, [participants, isBusy, startSpin, spinDuration]);
+
+  const onShakePress = useCallback(() => {
+    if (participants.length === 0 || isBusy) return;
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
+    setDropdownOpen(false);
+    startShake(spinDuration);
+  }, [participants.length, isBusy, startShake, spinDuration]);
 
   const onCloseReveal = useCallback(() => {
     setRevealedWinner(null);
@@ -149,6 +158,15 @@ export default function DrawScreen() {
                   <Text style={styles.dropdownText}>{spinDuration}s ▾</Text>
                 </Pressable>
               </View>
+
+              <ThemedButton
+                label="SHAKE"
+                variant="secondary"
+                size="md"
+                disabled={!canSpin}
+                onPress={onShakePress}
+                style={styles.shakeBtn}
+              />
 
               <ThemedButton
                 label={isBusy ? 'SPINNING...' : 'SPIN'}
@@ -246,10 +264,15 @@ const styles = StyleSheet.create({
   },
   spinRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
     zIndex: 20,
+  },
+  shakeBtn: {
+    paddingVertical: 15,
+    paddingHorizontal: 18,
   },
   dropdownWrap: {
     position: 'relative',
