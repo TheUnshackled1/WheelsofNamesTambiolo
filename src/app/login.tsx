@@ -12,10 +12,7 @@ import { colors, fonts, radius } from '@/theme/colors';
 
 const brandImage = require('../../assets/brand/wolm1.png');
 
-const ROLES: { role: UserRole; badge: string; desc: string }[] = [
-  { role: 'USHER', badge: 'ADMIN', desc: 'Registration, Overall & Tambiolo' },
-  { role: 'MEDIA', badge: 'TEAM', desc: 'Registration, Overall & Tambiolo' },
-];
+const ROLES: UserRole[] = ['USHER', 'MEDIA'];
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
@@ -56,22 +53,21 @@ export default function LoginScreen() {
           <View style={styles.card}>
             <View style={styles.header}>
               <Image source={brandImage} style={styles.logo} contentFit="cover" />
-              <Text style={styles.brand}>TAMBIOLO</Text>
               <Text style={styles.sub}>WOLM TALISAY · SIGN IN</Text>
             </View>
 
             <View style={styles.section}>
               <Text style={styles.label}>SELECT USER</Text>
               <View style={styles.roleList}>
-                {ROLES.map((item) => {
-                  const active = selectedRole === item.role;
+                {ROLES.map((role) => {
+                  const active = selectedRole === role;
                   return (
                     <Pressable
-                      key={item.role}
+                      key={role}
                       accessibilityRole="radio"
                       accessibilityState={{ selected: active }}
                       onPress={() => {
-                        setSelectedRole(item.role);
+                        setSelectedRole(role);
                         if (error) setError('');
                       }}
                       style={[styles.roleCard, active && styles.roleCardActive]}
@@ -80,13 +76,7 @@ export default function LoginScreen() {
                         <View style={[styles.radio, active && styles.radioActive]}>
                           {active ? <View style={styles.radioDot} /> : null}
                         </View>
-                        <View>
-                          <Text style={[styles.roleTitle, active && styles.roleTitleActive]}>{item.role}</Text>
-                          <Text style={styles.roleDesc}>{item.desc}</Text>
-                        </View>
-                      </View>
-                      <View style={[styles.badge, active && styles.badgeActive]}>
-                        <Text style={[styles.badgeText, active && styles.badgeTextActive]}>{item.badge}</Text>
+                        <Text style={[styles.roleTitle, active && styles.roleTitleActive]}>{role}</Text>
                       </View>
                     </Pressable>
                   );
@@ -96,6 +86,7 @@ export default function LoginScreen() {
 
             <ThemedInput
               label="Passcode"
+              centerLabel
               placeholder="Enter passcode"
               value={passcode}
               onChangeText={(t) => {
@@ -175,6 +166,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 1.2,
+    textAlign: 'center',
   },
   roleList: { gap: 10 },
   roleCard: {

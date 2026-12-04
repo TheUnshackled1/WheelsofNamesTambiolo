@@ -5,12 +5,13 @@ import { colors, fonts, radius } from '@/theme/colors';
 interface Props extends TextInputProps {
   label: string;
   error?: string;
+  centerLabel?: boolean;
 }
 
-export const ThemedInput = forwardRef<TextInputInstance, Props>(function ThemedInput({ label, error, style, ...rest }, ref) {
+export const ThemedInput = forwardRef<TextInputInstance, Props>(function ThemedInput({ label, error, centerLabel, style, ...rest }, ref) {
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, centerLabel && styles.labelCenter]}>{label}</Text>
       <TextInput
         ref={ref}
         placeholderTextColor={colors.smoke}
@@ -26,6 +27,7 @@ export const ThemedInput = forwardRef<TextInputInstance, Props>(function ThemedI
 const styles = StyleSheet.create({
   wrap: { gap: 6 },
   label: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
+  labelCenter: { textAlign: 'center' },
   input: {
     backgroundColor: 'rgba(30,26,23,0.75)',
     borderColor: colors.smoke,
