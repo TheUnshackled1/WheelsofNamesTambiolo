@@ -1,7 +1,7 @@
 import { Stack, router, usePathname, useRootNavigationState } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { ActivityIndicator, Modal, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { ActivityIndicator, Animated, Modal, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ThemedButton } from '@/components/ThemedButton';
@@ -20,6 +20,18 @@ export default function RootLayout() {
 
   const pathname = usePathname();
   const navState = useRootNavigationState();
+  const welcomeScale = useRef(new Animated.Value(0.86)).current;
+  const welcomeOpacity = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!welcomeName) return;
+    welcomeScale.setValue(0.86);
+    welcomeOpacity.setValue(0);
+    Animated.parallel([
+      Animated.spring(welcomeScale, { toValue: 1, friction: 6, tension: 85, useNativeDriver: true }),
+      Animated.timing(welcomeOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
+    ]).start();
+  }, [welcomeName, welcomeScale, welcomeOpacity]);
 
   useEffect(() => {
     initRaffle();
@@ -55,16 +67,16 @@ export default function RootLayout() {
             <Stack.Screen name="draw" options={{ title: 'Tambiolo · Draw' }} />
           </Stack>
           <ConfirmDialog />
-          <Modal visible={Boolean(welcomeName)} transparent animationType="fade" onRequestClose={dismissWelcome}>
+          <Modal visible={Boolean(welcomeName)} transparent animationType="none" onRequestClose={dismissWelcome}>
             <View style={styles.modalBackdrop}>
-              <View style={styles.modalCard}>
+              <Animated.View style={[styles.modalCard, { opacity: welcomeOpacity, transform: [{ scale: welcomeScale }] }]}>
                 <Text style={styles.modalIcon}>👋</Text>
                 <Text style={styles.modalTitle}>Welcome {welcomeName}!</Text>
                 <Text style={styles.modalText}>
                   You are signed in as {role ?? 'USER'}.
                 </Text>
                 <ThemedButton label="Continue" variant="gold" onPress={dismissWelcome} style={{ minWidth: 140 }} />
-              </View>
+              </Animated.View>
             </View>
           </Modal>
         </>
