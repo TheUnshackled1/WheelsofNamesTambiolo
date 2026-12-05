@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Background } from '@/components/Background';
 import { CategoryPieChart } from '@/components/CategoryPieChart';
 import { Navbar } from '@/components/Navbar';
+import { Pagination } from '@/components/Pagination';
 import { SearchInput } from '@/components/SearchInput';
 import { WinnersModal } from '@/components/WinnersModal';
 import { formatDate, formatTime } from '@/lib/format';
@@ -27,6 +28,7 @@ export default function OverallScreen() {
   const winners = useRaffleStore((s) => s.winners);
   const [filter, setFilter] = useState<Filter>('All');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [showWinners, setShowWinners] = useState(false);
 
   const entries = useMemo<OverallEntry[]>(() => {
@@ -67,6 +69,14 @@ export default function OverallScreen() {
     );
   }, [entries, filter, search]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [filter, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / 20));
+  const safePage = Math.min(page, totalPages);
+  const paged = useMemo(() => filtered.slice((safePage - 1) * 20, safePage * 20), [filtered, safePage]);
+
   return (
     <Background>
       <View style={[styles.shell, isSidebar && styles.shellRow]}>
@@ -105,7 +115,15 @@ export default function OverallScreen() {
                 {(['All', 'Member', 'Visitor'] as const).map((f) => {
                   const active = filter === f;
                   const label = f === 'All' ? `All (${entries.length})` : f === 'Member' ? `Members (${memberCount})` : `Visitors (${visitorCount})`;
-                  return (
+                  useEffect(() => {
+    setPage(1);
+  }, [filter, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / 20));
+  const safePage = Math.min(page, totalPages);
+  const paged = useMemo(() => filtered.slice((safePage - 1) * 20, safePage * 20), [filtered, safePage]);
+
+  return (
                     <Pressable
                       key={f}
                       onPress={() => setFilter(f)}
@@ -136,7 +154,7 @@ export default function OverallScreen() {
                     <Text style={styles.emptyText}>Add Members or Visitors in the Participants tab to see them here.</Text>
                   </View>
                 ) : (
-                  filtered.map((item, i) => (
+                  paged.map((item, i) => (
                     <View key={`${item.id}-${item.status}`} style={[styles.row, i % 2 === 1 && styles.rowAlt]}>
                       <View style={styles.colNum}>
                         <View style={[styles.ball, { backgroundColor: ballColorFor(item.number) }]}>
@@ -163,6 +181,8 @@ export default function OverallScreen() {
                   ))
                 )}
               </View>
+
+              <Pagination page={safePage} totalItems={filtered.length} pageSize={20} onPageChange={setPage} />
             </View>
           </ScrollView>
         </View>

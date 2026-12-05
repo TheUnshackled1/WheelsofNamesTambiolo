@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Background } from '@/components/Background';
 import { Navbar } from '@/components/Navbar';
+import { Pagination } from '@/components/Pagination';
 import { ParticipantForm } from '@/components/ParticipantForm';
 import { ParticipantTable } from '@/components/ParticipantTable';
 import { SearchInput } from '@/components/SearchInput';
@@ -27,6 +28,7 @@ export default function ParticipantsScreen() {
 
   const [editing, setEditing] = useState<Participant | null>(null);
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [showWinners, setShowWinners] = useState(false);
 
   const filtered = useMemo(() => {
@@ -39,6 +41,14 @@ export default function ParticipantsScreen() {
         String(p.age).includes(q),
     );
   }, [participants, search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / 20));
+  const safePage = Math.min(page, totalPages);
+  const paged = useMemo(() => filtered.slice((safePage - 1) * 20, safePage * 20), [filtered, safePage]);
 
   const onSubmit = async (fullName: string, age: number, category: ParticipantCategory) => {
     if (editing) {
@@ -90,7 +100,9 @@ export default function ParticipantsScreen() {
 
             <SearchInput value={search} onChangeText={setSearch} />
 
-            <ParticipantTable participants={filtered} editingId={editing?.id ?? null} onEdit={setEditing} onDelete={onDelete} />
+            <ParticipantTable participants={paged} editingId={editing?.id ?? null} onEdit={setEditing} onDelete={onDelete} />
+
+            <Pagination page={safePage} totalItems={filtered.length} pageSize={20} onPageChange={setPage} />
 
             {participants.length > 0 ? (
               <ThemedButton label="Clear all" variant="danger" size="sm" onPress={onClearAll} style={{ alignSelf: 'flex-start' }} />
