@@ -1,4 +1,5 @@
 import * as SQLite from 'expo-sqlite';
+import { supabase } from '@/lib/supabase';
 import type { Participant, ParticipantCategory, Winner } from '@/types';
 
 const DB_NAME = 'tambiolo.db';
@@ -104,12 +105,22 @@ const toWinner = (r: WinnerRow): Winner => ({
 });
 
 export async function listParticipants(): Promise<Participant[]> {
+  if (supabase) {
+    const { data, error } = await supabase.from('participants').select('*').order('number', { ascending: true });
+    if (error) throw error;
+    return (data as ParticipantRow[]).map(toParticipant);
+  }
   const db = await getDb();
   const rows = await db.getAllAsync<ParticipantRow>('SELECT * FROM participants ORDER BY number ASC');
   return rows.map(toParticipant);
 }
 
 export async function listWinners(): Promise<Winner[]> {
+  if (supabase) {
+    const { data, error } = await supabase.from('winners').select('*').order('winner_id', { ascending: true });
+    if (error) throw error;
+    return (data as WinnerRow[]).map(toWinner);
+  }
   const db = await getDb();
   const rows = await db.getAllAsync<WinnerRow>(
     'SELECT winner_id, participant_id, participant_id AS id, number, full_name, age, category, added_at, drawn_at FROM winners ORDER BY winner_id ASC',
@@ -126,6 +137,21 @@ async function nextNumber(db: SQLite.SQLiteDatabase): Promise<number> {
 }
 
 export async function insertParticipant(p: Omit<Participant, 'number'>): Promise<Participant> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('participants')
+      .insert({
+        id: p.id,
+        full_name: p.fullName,
+        age: p.age,
+        category: p.category,
+        added_at: p.addedAt,
+      })
+      .select()
+      .single();
+    if (error) throw error;
+    return toParticipant(data as ParticipantRow);
+  }
   const db = await getDb();
   const number = await nextNumber(db);
   await db.runAsync(
@@ -146,22 +172,42 @@ export async function updateParticipant(
   age: number,
   category: ParticipantCategory,
 ): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from('participants').update({ full_name: fullName, age, category }).eq('id', id);
+    if (error) throw error;
+    return;
+  }
   const db = await getDb();
   await db.runAsync('UPDATE participants SET full_name = ?, age = ?, category = ? WHERE id = ?', fullName, age, category, id);
 }
 
 export async function deleteParticipant(id: string): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from('participants').delete().eq('id', id);
+    if (error) throw error;
+    return;
+  }
   const db = await getDb();
   await db.runAsync('DELETE FROM participants WHERE id = ?', id);
 }
 
 export async function deleteAllParticipants(): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from('participants').delete().neq('id', '');
+    if (error) throw error;
+    return;
+  }
   const db = await getDb();
   await db.runAsync('DELETE FROM participants');
 }
 
 /** Moves a participant out of the drum and into the winners table (atomic). */
 export async function moveToWinners(p: Participant, drawnAt: string): Promise<Winner> {
+  if (supabase) {
+    const { data, error } = await supabase.rpc('move_to_winners', { p_id: p.id, p_drawn_at: drawnAt });
+    if (error) throw error;
+    return toWinner(data as WinnerRow);
+  }
   const db = await getDb();
   let winnerId = 0;
   await db.withTransactionAsync(async () => {
@@ -183,6 +229,11 @@ export async function moveToWinners(p: Participant, drawnAt: string): Promise<Wi
 
 /** Puts a winner back into the drum. */
 export async function restoreWinner(w: Winner): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.rpc('restore_winner', { p_winner_id: w.winnerId });
+    if (error) throw error;
+    return;
+  }
   const db = await getDb();
   await db.withTransactionAsync(async () => {
     await db.runAsync(
@@ -199,6 +250,11 @@ export async function restoreWinner(w: Winner): Promise<void> {
 }
 
 export async function deleteAllWinners(): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from('winners').delete().gt('winner_id', 0);
+    if (error) throw error;
+    return;
+  }
   const db = await getDb();
   await db.runAsync('DELETE FROM winners');
 }

@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
+    "@supabase/supabase-js": "^2.120.0",
     "expo": "~58.1.1",
     "expo-asset": "~58.0.21",
     "expo-constants": "~58.0.16",

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import * as db from '@/db/database';
 import { newId } from '@/lib/secureRandom';
+import { supabase } from '@/lib/supabase';
 import type { Participant, ParticipantCategory, Winner } from '@/types';
 
 interface RaffleState {
@@ -30,9 +31,25 @@ export const useRaffleStore = create<RaffleState>((set, get) => ({
     try {
       const [participants, winners] = await Promise.all([db.listParticipants(), db.listWinners()]);
       set({ participants, winners, ready: true, error: null });
+
+      if (supabase) {
+        const refresh = async () => {
+          try {
+            const [p, w] = await Promise.all([db.listParticipants(), db.listWinners()]);
+            set({ participants: p, winners: w });
+          } catch (err) {
+            console.error('Realtime refresh failed', err);
+          }
+        };
+        supabase
+          .channel('tambiolo-sync')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'participants' }, refresh)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'winners' }, refresh)
+          .subscribe();
+      }
     } catch (e) {
       console.error('Database init failed', e);
-      set({ ready: true, error: 'Could not open the local database. Data will not be saved.' });
+      set({ ready: true, error: 'Could not open the database. Check your connection or local storage.' });
     }
   },
 
