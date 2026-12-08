@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { filterRecords, paginateItems } from '../src/lib/tableQuery.ts';
+import { filterRecords, findSimilarParticipants, paginateItems } from '../src/lib/tableQuery.ts';
 import type { Participant } from '../src/types.ts';
 
 function makeParticipants(count: number): Participant[] {
@@ -42,4 +42,22 @@ test('filterRecords finds #95 across all pages by name, number, or #number', () 
 
   const pagedResult = paginateItems(byHash, 1, 20);
   assert.equal(pagedResult.pageItems[0].fullName, 'Person 95');
+});
+
+test('findSimilarParticipants detects exact and overlapping names including winners', () => {
+  const existing = [
+    { id: '1', fullName: 'Francene Adaro', age: 24, category: 'Member' as const },
+    { id: '2', fullName: 'Juan P. Reyes', age: 28, category: 'Visitor' as const, isWinner: true },
+  ];
+
+  assert.equal(findSimilarParticipants('Francene', existing).length, 1);
+  assert.equal(findSimilarParticipants('Francene Perez', existing).length, 1);
+  assert.equal(findSimilarParticipants('francene adaro', existing).length, 1);
+  assert.equal(findSimilarParticipants('Juan Santos', existing).length, 1);
+
+  // Short middle initials ("P.") should not cause false positives
+  assert.equal(findSimilarParticipants('Pedro P. Santos', existing).length, 0);
+
+  // Exclude self when editing
+  assert.equal(findSimilarParticipants('Francene Adaro', existing, '1').length, 0);
 });

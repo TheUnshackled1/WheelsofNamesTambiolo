@@ -11,7 +11,7 @@ import { SearchInput } from '@/components/SearchInput';
 import { ThemedButton } from '@/components/ThemedButton';
 import { WinnersModal } from '@/components/WinnersModal';
 import { confirmAction } from '@/lib/confirm';
-import { filterRecords, paginateItems } from '@/lib/tableQuery';
+import { filterRecords, paginateItems, type SimilarCandidate } from '@/lib/tableQuery';
 import { useRaffleStore } from '@/store/useRaffleStore';
 import { colors, fonts, radius } from '@/theme/colors';
 import type { Participant, ParticipantCategory } from '@/types';
@@ -21,6 +21,7 @@ export default function ParticipantsScreen() {
   const { width } = useWindowDimensions();
   const isSidebar = width >= 768;
   const participants = useRaffleStore((s) => s.participants);
+  const winners = useRaffleStore((s) => s.winners);
   const error = useRaffleStore((s) => s.error);
   const addParticipant = useRaffleStore((s) => s.addParticipant);
   const editParticipant = useRaffleStore((s) => s.editParticipant);
@@ -35,6 +36,14 @@ export default function ParticipantsScreen() {
   const numbered = useMemo(
     () => participants.map((p, idx) => ({ ...p, number: idx + 1 })),
     [participants],
+  );
+
+  const existingRecords = useMemo<SimilarCandidate[]>(
+    () => [
+      ...numbered.map((p) => ({ id: p.id, fullName: p.fullName, age: p.age, category: p.category })),
+      ...winners.map((w) => ({ id: w.id, fullName: w.fullName, age: w.age, category: w.category, isWinner: true })),
+    ],
+    [numbered, winners],
   );
 
   const filtered = useMemo(() => filterRecords(numbered, search), [numbered, search]);
@@ -86,7 +95,12 @@ export default function ParticipantsScreen() {
               </View>
             ) : null}
 
-            <ParticipantForm editing={editing} onSubmit={onSubmit} onCancelEdit={() => setEditing(null)} />
+            <ParticipantForm
+              editing={editing}
+              existingRecords={existingRecords}
+              onSubmit={onSubmit}
+              onCancelEdit={() => setEditing(null)}
+            />
 
             <View style={styles.tableHeader}>
               <Text style={styles.sectionTitle}>REGISTERED PARTICIPANTS</Text>

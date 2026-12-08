@@ -1,24 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 import { ThemedButton } from '@/components/ThemedButton';
 import { ThemedInput } from '@/components/ThemedInput';
 import { formatDateTime, toTitleCase, validateParticipant } from '@/lib/format';
+import { findSimilarParticipants, type SimilarCandidate } from '@/lib/tableQuery';
 import { colors, fonts, radius } from '@/theme/colors';
 import type { Participant, ParticipantCategory } from '@/types';
 
 interface Props {
   editing: Participant | null;
+  existingRecords?: SimilarCandidate[];
   onSubmit: (fullName: string, age: number, category: ParticipantCategory) => Promise<void>;
   onCancelEdit: () => void;
 }
 
-export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
+export function ParticipantForm({ editing, existingRecords = [], onSubmit, onCancelEdit }: Props) {
   const [name, setName] = useState('');
   const [age, setAge] = useState('');
   const [category, setCategory] = useState<ParticipantCategory | null>(null);
   const [errors, setErrors] = useState<{ fullName?: string; age?: string; category?: string }>({});
   const [busy, setBusy] = useState(false);
   const [underAgeModal, setUnderAgeModal] = useState(false);
+  const [duplicateState, setDuplicateState] = useState<{
+    pending: { fullName: string; age: number; category: ParticipantCategory };
+    matches: SimilarCandidate[];
+  } | null>(null);
   const [now, setNow] = useState(() => new Date().toISOString());
   const nameRef = useRef<TextInputInstance>(null);
   const ageRef = useRef<TextInputInstance>(null);
@@ -39,6 +45,19 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
     return () => clearInterval(t);
   }, []);
 
+  const performSave = async (fullName: string, parsedAge: number, cat: ParticipantCategory) => {
+    setBusy(true);
+    try {
+      await onSubmit(fullName, parsedAge, cat);
+      setName('');
+      setAge('');
+      setCategory(null);
+      nameRef.current?.focus();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const submit = async () => {
     const v = validateParticipant(name, age, category);
     setErrors(v.errors);
@@ -47,16 +66,17 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
       return;
     }
     if (!v.ok || !v.category) return;
-    setBusy(true);
-    try {
-      await onSubmit(v.fullName, v.age, v.category);
-      setName('');
-      setAge('');
-      setCategory(null);
-      nameRef.current?.focus();
-    } finally {
-      setBusy(false);
+
+    const matches = findSimilarParticipants(v.fullName, existingRecords, editing?.id);
+    if (matches.length > 0) {
+      setDuplicateState({
+        pending: { fullName: v.fullName, age: v.age, category: v.category },
+        matches,
+      });
+      return;
     }
+
+    await performSave(v.fullName, v.age, v.category);
   };
 
   const cancel = () => {
@@ -157,6 +177,56 @@ export function ParticipantForm({ editing, onSubmit, onCancelEdit }: Props) {
           </View>
         </View>
       </Modal>
+
+      <Modal
+        visible={Boolean(duplicateState)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setDuplicateState(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.modalCard, { maxWidth: 420 }]}>
+            <Text style={styles.modalIcon}>⚠️</Text>
+            <Text style={styles.modalTitle}>Similar Name Registered</Text>
+            <Text style={styles.modalText}>
+              <Text style={{ fontWeight: '700', color: colors.gold }}>{duplicateState?.pending.fullName}</Text> matches someone already in the list. Are they the same participant?
+            </Text>
+
+            <ScrollView style={styles.matchList} contentContainerStyle={{ gap: 6 }}>
+              {duplicateState?.matches.map((m) => (
+                <View key={`${m.id}-${m.isWinner ? 'w' : 'p'}`} style={styles.matchRow}>
+                  <Text style={styles.matchName}>{m.fullName}</Text>
+                  <Text style={styles.matchMeta}>
+                    Age {m.age} · {m.category}{m.isWinner ? ' · 🏆 Winner' : ''}
+                  </Text>
+                </View>
+              ))}
+            </ScrollView>
+
+            <View style={styles.dupActions}>
+              <ThemedButton
+                label="Don't Register"
+                variant="secondary"
+                size="sm"
+                onPress={() => setDuplicateState(null)}
+                style={{ flex: 1 }}
+              />
+              <ThemedButton
+                label="Register (Not the Same)"
+                variant="gold"
+                size="sm"
+                loading={busy}
+                onPress={async () => {
+                  const p = duplicateState?.pending;
+                  setDuplicateState(null);
+                  if (p) await performSave(p.fullName, p.age, p.category);
+                }}
+                style={{ flex: 1 }}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -249,4 +319,16 @@ const styles = StyleSheet.create({
   modalIcon: { fontSize: 32 },
   modalTitle: { color: colors.gold, fontFamily: fonts.serif, fontSize: 20, textAlign: 'center' },
   modalText: { color: colors.ivory, fontFamily: fonts.sans, fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  matchList: { width: '100%', maxHeight: 150 },
+  matchRow: {
+    backgroundColor: 'rgba(30,26,23,0.75)',
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: 'rgba(232,149,74,0.25)',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  matchName: { color: colors.ivory, fontFamily: fonts.sans, fontSize: 14, fontWeight: '700' },
+  matchMeta: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 12, marginTop: 2 },
+  dupActions: { flexDirection: 'row', gap: 10, width: '100%', marginTop: 4 },
 });

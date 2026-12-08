@@ -29,3 +29,43 @@ export function paginateItems<T>(items: readonly T[], page: number, pageSize = 2
   const pageItems = items.slice((safePage - 1) * pageSize, safePage * pageSize);
   return { pageItems, safePage, totalPages };
 }
+
+export interface SimilarCandidate {
+  id: string;
+  fullName: string;
+  age: number;
+  category: Participant['category'];
+  isWinner?: boolean;
+}
+
+/** Extracts significant lowercase word tokens (length >= 3, ignoring initials like "P."). */
+function nameTokens(name: string): string[] {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((t) => t.length >= 3);
+}
+
+/**
+ * Finds already-registered participants (or winners) with an identical or
+ * overlapping name (e.g. "Francene" or "Francene Perez" vs "Francene Adaro").
+ */
+export function findSimilarParticipants<T extends SimilarCandidate>(
+  candidateName: string,
+  existing: readonly T[],
+  excludeId?: string | null,
+): T[] {
+  const norm = candidateName.trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!norm) return [];
+  const tokens = nameTokens(norm);
+
+  return existing.filter((item) => {
+    if (excludeId && item.id === excludeId) return false;
+    const itemNorm = item.fullName.trim().replace(/\s+/g, ' ').toLowerCase();
+    if (itemNorm === norm) return true;
+    if (tokens.length === 0) return false;
+    const itemTokens = nameTokens(itemNorm);
+    return tokens.some((t) => itemTokens.includes(t));
+  });
+}
