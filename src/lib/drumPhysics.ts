@@ -36,8 +36,8 @@ export const defaultDrumConfig: DrumConfig = {
   halfLength: 1.22,
   ballRadius: 0.16,
   gravity: 12,
-  restitution: 0.45,
-  wallFriction: 0.35,
+  restitution: 0.68,
+  wallFriction: 0.65,
 };
 
 /** Shrinks balls as the crowd grows so everyone fits in the drum. */

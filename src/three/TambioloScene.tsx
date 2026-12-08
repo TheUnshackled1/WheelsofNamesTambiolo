@@ -66,9 +66,19 @@ function SceneInner({ participants, heroBall, stepSpin, orbitRef }: SceneInnerPr
     );
     camera.lookAt(TARGET);
 
-    // Rotate drum & swing door
+    // Rotate drum & add subtle mechanical rumble while spinning
     if (drumGroupRef.current) {
       drumGroupRef.current.rotation.x = -spin.drumAngle;
+      if (spin.phase === 'spinning' || spin.phase === 'stopping') {
+        const intensity = Math.min(1, spin.omega / 6.8);
+        drumGroupRef.current.position.set(
+          (Math.random() - 0.5) * 0.018 * intensity,
+          (Math.random() - 0.5) * 0.022 * intensity,
+          (Math.random() - 0.5) * 0.015 * intensity,
+        );
+      } else {
+        drumGroupRef.current.position.set(0, 0, 0);
+      }
     }
     if (doorGroupRef.current) {
       doorGroupRef.current.rotation.x = spin.doorOpen * 1.45;
@@ -77,21 +87,21 @@ function SceneInner({ participants, heroBall, stepSpin, orbitRef }: SceneInnerPr
     // Physics stepping
     const isSpinning = spin.phase === 'spinning' || spin.phase === 'stopping';
     if (spin.phase === 'spinning' && !wasSpinningRef.current) {
-      // Initial scramble burst when SPIN ONLY or SPIN SELECT starts
+      // Strong initial scramble burst when SPIN ONLY or SPIN SELECT starts
       for (const b of bodiesRef.current) {
-        b.vx += (Math.random() - 0.5) * 6;
-        b.vy += 2.5 + Math.random() * 4;
-        b.vz += (Math.random() - 0.5) * 6;
+        b.vx += (Math.random() - 0.5) * 12;
+        b.vy += 4.5 + Math.random() * 5.5;
+        b.vz += (Math.random() - 0.5) * 12;
       }
     }
     wasSpinningRef.current = spin.phase === 'spinning';
 
-    if (isSpinning) settleTimerRef.current = 1.2;
+    if (isSpinning) settleTimerRef.current = 1.5;
     else settleTimerRef.current = Math.max(0, settleTimerRef.current - dt);
 
     if (isSpinning || settleTimerRef.current > 0) {
       accumRef.current = Math.min(accumRef.current + dt, 0.08);
-      const agitation = spin.phase === 'spinning' ? 22 : spin.phase === 'stopping' ? 4 : 0;
+      const agitation = spin.phase === 'spinning' ? 68 : spin.phase === 'stopping' ? 12 : 0;
       while (accumRef.current >= FIXED_DT) {
         stepDrum(bodiesRef.current, cfg, spin.omega, FIXED_DT, agitation);
         accumRef.current -= FIXED_DT;
@@ -155,6 +165,7 @@ function SceneInner({ participants, heroBall, stepSpin, orbitRef }: SceneInnerPr
       <directionalLight position={[4, 6, 5]} intensity={1.8} color="#FFF4E4" />
       <directionalLight position={[-4, 3, -3]} intensity={0.85} color={colors.amber} />
       <pointLight position={[0, -0.4, 2.2]} intensity={1.4} distance={8} color={colors.gold} />
+      <pointLight position={[0, 0.25, 0]} intensity={2.2} distance={4.5} color="#FFF0D6" />
 
       <TambioloDrum drumGroupRef={drumGroupRef} doorGroupRef={doorGroupRef} />
       <Balls

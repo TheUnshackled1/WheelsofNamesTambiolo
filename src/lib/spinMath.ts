@@ -5,7 +5,7 @@ export const TWO_PI = Math.PI * 2;
 export const spinTiming = {
   accelSec: 0.7,
   cruiseSec: 3.2,
-  maxOmega: 3.4, // rad/s; near the "tumbling" sweet spot for our drum size
+  maxOmega: 6.8, // energetic tumbling speed
   minDecelSec: 1.6,
 } as const;
 
