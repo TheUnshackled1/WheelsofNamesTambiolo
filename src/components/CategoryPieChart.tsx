@@ -56,7 +56,7 @@ export function CategoryPieChart({ memberCount, visitorCount, winnerCount, avera
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>DESCRIPTIVE ANALYTICS</Text>
+      <Text style={styles.title}>ANALYTICS</Text>
       <View style={styles.body}>
         <PieGraphic memberRatio={total > 0 ? memberCount / total : 0} empty={total === 0} />
 

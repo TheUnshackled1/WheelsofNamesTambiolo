@@ -77,7 +77,7 @@ export default function OverallScreen() {
         <View style={styles.main}>
           <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: 22, paddingBottom: insets.bottom + 32 }]}>
             <View style={styles.container}>
-              <Text style={styles.pageTitle}>OVERALL ATTENDANCE</Text>
+              <Text style={styles.pageTitle}>OVERALL REGISTERED PARTICIPANTS</Text>
 
               {/* Summary cards */}
               <View style={styles.summaryRow}>
