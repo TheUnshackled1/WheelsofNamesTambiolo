@@ -6,7 +6,7 @@ export type SpinPhase = 'idle' | 'spinning' | 'stopping' | 'ejecting' | 'reveale
 // Angle where the drum's hinged door faces toward the front-bottom-right camera.
 const DOOR_STOP_ANGLE = 0.25;
 
-export type SpinDuration = 3 | 5 | 10;
+export type SpinDuration = 1 | 2 | 3 | 4 | 5 | 10;
 export type SpinMode = 'spin' | 'shake';
 
 export interface SpinRuntime {
@@ -52,15 +52,21 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
   const onRevealRef = useRef(onReveal);
   onRevealRef.current = onReveal;
 
+  const applyTiming = (s: SpinRuntime, durationSec: SpinDuration) => {
+    const accel =
+      durationSec === 1 ? 0.25 : durationSec === 2 ? 0.35 : durationSec === 3 ? 0.5 : durationSec === 4 ? 0.55 : durationSec === 5 ? 0.6 : 0.8;
+    const decel =
+      durationSec === 1 ? 0.45 : durationSec === 2 ? 0.9 : durationSec === 3 ? 1.4 : durationSec === 4 ? 1.5 : durationSec === 5 ? 1.6 : 1.8;
+    s.accelSec = accel;
+    s.minDecelSec = decel;
+    s.cruiseSec = Math.max(0.25, durationSec - accel - decel);
+  };
+
   const startSpin = useCallback((pickedWinnerId: string, durationSec: SpinDuration = 3) => {
     const s = stateRef.current;
     if (s.phase !== 'idle' && s.phase !== 'revealed') return false;
-    const accel = durationSec === 3 ? 0.5 : durationSec === 5 ? 0.6 : 0.8;
-    const decel = durationSec === 3 ? 1.4 : durationSec === 5 ? 1.6 : 1.8;
     s.mode = 'spin';
-    s.accelSec = accel;
-    s.minDecelSec = decel;
-    s.cruiseSec = Math.max(0.5, durationSec - accel - decel);
+    applyTiming(s, durationSec);
     s.phase = 'spinning';
     s.phaseTime = 0;
     s.omega = 0;
@@ -75,12 +81,8 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
   const startShake = useCallback((durationSec: SpinDuration = 3) => {
     const s = stateRef.current;
     if (s.phase !== 'idle' && s.phase !== 'revealed') return false;
-    const accel = durationSec === 3 ? 0.5 : durationSec === 5 ? 0.6 : 0.8;
-    const decel = durationSec === 3 ? 1.4 : durationSec === 5 ? 1.6 : 1.8;
     s.mode = 'shake';
-    s.accelSec = accel;
-    s.minDecelSec = decel;
-    s.cruiseSec = Math.max(0.5, durationSec - accel - decel);
+    applyTiming(s, durationSec);
     s.phase = 'spinning';
     s.phaseTime = 0;
     s.omega = 0;

@@ -123,7 +123,7 @@ export default function DrawScreen() {
                     ? 'Slowing down...'
                     : phase === 'ejecting'
                       ? 'Drawing the winning ball...'
-                      : `${participants.length} ball${participants.length === 1 ? '' : 's'} inside · Drag to rotate view`}
+                      : `${participants.length} ball${participants.length === 1 ? '' : 's'} inside`}
               </Text>
             </View>
 
@@ -131,7 +131,7 @@ export default function DrawScreen() {
               <View style={styles.dropdownWrap}>
                 {dropdownOpen ? (
                   <View style={styles.dropdownMenu}>
-                    {([3, 5, 10] as const).map((sec) => {
+                    {([1, 2, 3, 4, 5, 10] as const).map((sec) => {
                       const active = spinDuration === sec;
                       return (
                         <Pressable
