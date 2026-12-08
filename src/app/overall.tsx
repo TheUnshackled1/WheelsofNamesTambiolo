@@ -46,7 +46,9 @@ export default function OverallScreen() {
       addedAt: w.addedAt,
       status: 'Winner',
     }));
-    return [...active, ...drawn].sort((a, b) => a.number - b.number);
+    return [...active, ...drawn]
+      .sort((a, b) => a.number - b.number)
+      .map((entry, idx) => ({ ...entry, number: idx + 1 }));
   }, [participants, winners]);
 
   const memberCount = useMemo(() => entries.filter((e) => e.category === 'Member').length, [entries]);

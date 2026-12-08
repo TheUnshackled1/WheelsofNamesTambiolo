@@ -32,7 +32,12 @@ export default function ParticipantsScreen() {
   const [page, setPage] = useState(1);
   const [showWinners, setShowWinners] = useState(false);
 
-  const filtered = useMemo(() => filterRecords(participants, search), [participants, search]);
+  const numbered = useMemo(
+    () => participants.map((p, idx) => ({ ...p, number: idx + 1 })),
+    [participants],
+  );
+
+  const filtered = useMemo(() => filterRecords(numbered, search), [numbered, search]);
 
   useEffect(() => {
     setPage(1);
