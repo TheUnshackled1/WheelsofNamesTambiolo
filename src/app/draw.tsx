@@ -45,7 +45,13 @@ export default function DrawScreen() {
     [recordWinner],
   );
 
-  const { phase, startSpin, startShake, resetToIdle, step } = useSpinController(handleReveal);
+  const handleSelectWinner = useCallback(() => {
+    const pool = participantsRef.current;
+    if (pool.length === 0) return null;
+    return pickWinner(pool).id;
+  }, []);
+
+  const { phase, startSpin, startShake, resetToIdle, step } = useSpinController(handleSelectWinner, handleReveal);
 
   const isBusy = phase === 'spinning' || phase === 'stopping' || phase === 'ejecting';
   const canSpin = !isBusy && participants.length > 0 && !revealedWinner;
@@ -58,9 +64,8 @@ export default function DrawScreen() {
     setHeroBall(null);
     setRevealedWinner(null);
     setDropdownOpen(false);
-    const chosen = pickWinner(participants);
-    startSpin(chosen.id, spinDuration);
-  }, [participants, isBusy, startSpin, spinDuration]);
+    startSpin(spinDuration);
+  }, [participants.length, isBusy, startSpin, spinDuration]);
 
   const onShakePress = useCallback(() => {
     if (participants.length === 0 || isBusy) return;
@@ -86,8 +91,7 @@ export default function DrawScreen() {
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     }
-    const chosen = pickWinner(pool);
-    startSpin(chosen.id, spinDuration);
+    startSpin(spinDuration);
   }, [resetToIdle, startSpin, spinDuration]);
 
   return (

@@ -27,7 +27,10 @@ export interface SpinRuntime {
   stopDuration: number;
 }
 
-export function useSpinController(onReveal: (winnerId: string) => void) {
+export function useSpinController(
+  onSelectWinner: () => string | null,
+  onReveal: (winnerId: string) => void,
+) {
   const [phase, setPhase] = useState<SpinPhase>('idle');
   const [winnerId, setWinnerId] = useState<string | null>(null);
 
@@ -49,6 +52,8 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
     stopDuration: 0,
   });
 
+  const onSelectRef = useRef(onSelectWinner);
+  onSelectRef.current = onSelectWinner;
   const onRevealRef = useRef(onReveal);
   onRevealRef.current = onReveal;
 
@@ -62,7 +67,7 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
     s.cruiseSec = Math.max(0.25, durationSec - accel - decel);
   };
 
-  const startSpin = useCallback((pickedWinnerId: string, durationSec: SpinDuration = 3) => {
+  const startSpin = useCallback((durationSec: SpinDuration = 3) => {
     const s = stateRef.current;
     if (s.phase !== 'idle' && s.phase !== 'revealed') return false;
     s.mode = 'spin';
@@ -72,8 +77,8 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
     s.omega = 0;
     s.doorOpen = 0;
     s.ejectProgress = 0;
-    s.winnerId = pickedWinnerId;
-    setWinnerId(pickedWinnerId);
+    s.winnerId = null;
+    setWinnerId(null);
     setPhase('spinning');
     return true;
   }, []);
@@ -143,9 +148,18 @@ export function useSpinController(onReveal: (winnerId: string) => void) {
           s.phaseTime = 0;
           setPhase('idle');
         } else {
-          s.phase = 'ejecting';
-          s.phaseTime = 0;
-          setPhase('ejecting');
+          const picked = onSelectRef.current();
+          if (picked) {
+            s.winnerId = picked;
+            setWinnerId(picked);
+            s.phase = 'ejecting';
+            s.phaseTime = 0;
+            setPhase('ejecting');
+          } else {
+            s.phase = 'idle';
+            s.phaseTime = 0;
+            setPhase('idle');
+          }
         }
       }
     } else if (s.phase === 'ejecting') {

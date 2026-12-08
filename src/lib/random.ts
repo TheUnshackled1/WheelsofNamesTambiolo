@@ -24,8 +24,21 @@ export function secureRandomInt(maxExclusive: number, fill: RandomFill): number 
   }
 }
 
-/** Picks one item uniformly at random. */
+/** Unbiased Fisher-Yates shuffle using CSPRNG rejection sampling. */
+export function shufflePool<T>(pool: readonly T[], fill: RandomFill): T[] {
+  const copy = [...pool];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = secureRandomInt(i + 1, fill);
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+/** Shuffles a copy of the pool and picks one item uniformly at random. */
 export function pickRandom<T>(pool: readonly T[], fill: RandomFill): T {
   if (pool.length === 0) throw new RangeError('Cannot pick from an empty pool');
-  return pool[secureRandomInt(pool.length, fill)];
+  const shuffled = shufflePool(pool, fill);
+  return shuffled[secureRandomInt(shuffled.length, fill)];
 }
