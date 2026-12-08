@@ -97,9 +97,11 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
             style={[styles.sideItem, isParticipants && styles.sideItemActive, disabled && styles.disabled]}
           >
             <Text style={[styles.sideItemText, isParticipants && styles.sideItemTextActive]}>REGISTRATION</Text>
-            <View style={[styles.badge, isParticipants && styles.badgeActive]}>
-              <Text style={[styles.badgeText, isParticipants && styles.badgeTextActive]}>{participantCount}</Text>
-            </View>
+            {role !== 'MEDIA' ? (
+              <View style={[styles.badge, isParticipants && styles.badgeActive]}>
+                <Text style={[styles.badgeText, isParticipants && styles.badgeTextActive]}>{participantCount}</Text>
+              </View>
+            ) : null}
           </Pressable>
 
           {canAccess(role, 'overall') ? (
@@ -126,9 +128,11 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
               style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
             >
               <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>TAMBIOLO</Text>
-              <View style={[styles.badge, isDraw && styles.badgeActive]}>
-                <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
-              </View>
+              {role !== 'MEDIA' ? (
+                <View style={[styles.badge, isDraw && styles.badgeActive]}>
+                  <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
+                </View>
+              ) : null}
             </Pressable>
           ) : null}
         </View>
@@ -231,9 +235,11 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
                 style={[styles.sideItem, isParticipants && styles.sideItemActive, disabled && styles.disabled]}
               >
                 <Text style={[styles.sideItemText, isParticipants && styles.sideItemTextActive]}>REGISTRATION</Text>
-                <View style={[styles.badge, isParticipants && styles.badgeActive]}>
-                  <Text style={[styles.badgeText, isParticipants && styles.badgeTextActive]}>{participantCount}</Text>
-                </View>
+                {role !== 'MEDIA' ? (
+                  <View style={[styles.badge, isParticipants && styles.badgeActive]}>
+                    <Text style={[styles.badgeText, isParticipants && styles.badgeTextActive]}>{participantCount}</Text>
+                  </View>
+                ) : null}
               </Pressable>
 
               {canAccess(role, 'overall') ? (
@@ -260,9 +266,11 @@ export function Navbar({ disabled = false, onOpenWinners }: Props) {
                   style={[styles.sideItem, isDraw && styles.sideItemActive, disabled && styles.disabled]}
                 >
                   <Text style={[styles.sideItemText, isDraw && styles.sideItemTextActive]}>TAMBIOLO</Text>
-                  <View style={[styles.badge, isDraw && styles.badgeActive]}>
-                    <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
-                  </View>
+                  {role !== 'MEDIA' ? (
+                    <View style={[styles.badge, isDraw && styles.badgeActive]}>
+                      <Text style={[styles.badgeText, isDraw && styles.badgeTextActive]}>{memberCount}</Text>
+                    </View>
+                  ) : null}
                 </Pressable>
               ) : null}
             </View>
