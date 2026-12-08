@@ -8,6 +8,7 @@ import { Pagination } from '@/components/Pagination';
 import { SearchInput } from '@/components/SearchInput';
 import { WinnersModal } from '@/components/WinnersModal';
 import { formatDate, formatTime } from '@/lib/format';
+import { filterRecords, paginateItems } from '@/lib/tableQuery';
 import { useRaffleStore } from '@/store/useRaffleStore';
 import { ballColorFor, colors, fonts, radius } from '@/theme/colors';
 import type { Participant, ParticipantCategory } from '@/types';
@@ -58,24 +59,14 @@ export default function OverallScreen() {
 
   const filtered = useMemo(() => {
     const byCat = filter === 'All' ? entries : entries.filter((e) => e.category === filter);
-    const q = search.trim().toLowerCase();
-    if (!q) return byCat;
-    return byCat.filter(
-      (e) =>
-        e.fullName.toLowerCase().includes(q) ||
-        String(e.number).includes(q) ||
-        String(e.age).includes(q) ||
-        e.category.toLowerCase().includes(q),
-    );
+    return filterRecords(byCat, search, true);
   }, [entries, filter, search]);
 
   useEffect(() => {
     setPage(1);
   }, [filter, search]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / 20));
-  const safePage = Math.min(page, totalPages);
-  const paged = useMemo(() => filtered.slice((safePage - 1) * 20, safePage * 20), [filtered, safePage]);
+  const { pageItems: paged, safePage } = useMemo(() => paginateItems(filtered, page, 20), [filtered, page]);
 
   return (
     <Background>
@@ -150,8 +141,14 @@ export default function OverallScreen() {
 
                 {filtered.length === 0 ? (
                   <View style={styles.empty}>
-                    <Text style={styles.emptyTitle}>No records yet</Text>
-                    <Text style={styles.emptyText}>Add Members or Visitors in the Participants tab to see them here.</Text>
+                    <Text style={styles.emptyTitle}>
+                      {search.trim().length > 0 ? 'No matching records' : 'No records yet'}
+                    </Text>
+                    <Text style={styles.emptyText}>
+                      {search.trim().length > 0
+                        ? 'Try a different name, ball number, age, or category.'
+                        : 'Add Members or Visitors in the Registration tab to see them here.'}
+                    </Text>
                   </View>
                 ) : (
                   paged.map((item, i) => (

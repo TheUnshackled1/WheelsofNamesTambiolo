@@ -6,11 +6,12 @@ import type { Participant } from '@/types';
 interface Props {
   participants: Participant[];
   editingId: string | null;
+  isSearching?: boolean;
   onEdit: (p: Participant) => void;
   onDelete: (p: Participant) => void;
 }
 
-export function ParticipantTable({ participants, editingId, onEdit, onDelete }: Props) {
+export function ParticipantTable({ participants, editingId, isSearching, onEdit, onDelete }: Props) {
   const { width } = useWindowDimensions();
   const narrow = width < 560;
 
@@ -26,8 +27,14 @@ export function ParticipantTable({ participants, editingId, onEdit, onDelete }: 
 
       {participants.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyTitle}>The tambiolo is empty</Text>
-          <Text style={styles.emptyText}>Add people above. Each one becomes a numbered ball inside the drum.</Text>
+          <Text style={styles.emptyTitle}>
+            {isSearching ? 'No matching participants' : 'The tambiolo is empty'}
+          </Text>
+          <Text style={styles.emptyText}>
+            {isSearching
+              ? 'Try a different name, ball number, or age.'
+              : 'Add people above. Each one becomes a numbered ball inside the drum.'}
+          </Text>
         </View>
       ) : (
         participants.map((p, i) => (

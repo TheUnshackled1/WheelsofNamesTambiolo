@@ -11,6 +11,7 @@ import { SearchInput } from '@/components/SearchInput';
 import { ThemedButton } from '@/components/ThemedButton';
 import { WinnersModal } from '@/components/WinnersModal';
 import { confirmAction } from '@/lib/confirm';
+import { filterRecords, paginateItems } from '@/lib/tableQuery';
 import { useRaffleStore } from '@/store/useRaffleStore';
 import { colors, fonts, radius } from '@/theme/colors';
 import type { Participant, ParticipantCategory } from '@/types';
@@ -31,24 +32,13 @@ export default function ParticipantsScreen() {
   const [page, setPage] = useState(1);
   const [showWinners, setShowWinners] = useState(false);
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return participants;
-    return participants.filter(
-      (p) =>
-        p.fullName.toLowerCase().includes(q) ||
-        String(p.number).includes(q) ||
-        String(p.age).includes(q),
-    );
-  }, [participants, search]);
+  const filtered = useMemo(() => filterRecords(participants, search), [participants, search]);
 
   useEffect(() => {
     setPage(1);
   }, [search]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / 20));
-  const safePage = Math.min(page, totalPages);
-  const paged = useMemo(() => filtered.slice((safePage - 1) * 20, safePage * 20), [filtered, safePage]);
+  const { pageItems: paged, safePage } = useMemo(() => paginateItems(filtered, page, 20), [filtered, page]);
 
   const onSubmit = async (fullName: string, age: number, category: ParticipantCategory) => {
     if (editing) {
@@ -100,7 +90,13 @@ export default function ParticipantsScreen() {
 
             <SearchInput value={search} onChangeText={setSearch} />
 
-            <ParticipantTable participants={paged} editingId={editing?.id ?? null} onEdit={setEditing} onDelete={onDelete} />
+            <ParticipantTable
+              participants={paged}
+              editingId={editing?.id ?? null}
+              isSearching={search.trim().length > 0}
+              onEdit={setEditing}
+              onDelete={onDelete}
+            />
 
             <Pagination page={safePage} totalItems={filtered.length} pageSize={20} onPageChange={setPage} />
 
