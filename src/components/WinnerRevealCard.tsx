@@ -87,6 +87,8 @@ function ConfettiBurst({ active }: { active: boolean }) {
 }
 
 export function WinnerRevealCard({ winner, remainingCount, onSpinAgain, onViewWinners, onClose }: Props) {
+  const { width } = useWindowDimensions();
+  const isWide = width >= 768;
   const scale = useRef(new Animated.Value(0.84)).current;
   const opacity = useRef(new Animated.Value(0)).current;
 
@@ -105,26 +107,26 @@ export function WinnerRevealCard({ winner, remainingCount, onSpinAgain, onViewWi
       <View style={styles.backdrop}>
         <ConfettiBurst active={Boolean(winner)} />
         {winner ? (
-          <Animated.View style={[styles.card, { opacity, transform: [{ scale }] }]}>
-            <Text style={styles.eyebrow}>🎉 WINNER DRAWN</Text>
+          <Animated.View style={[styles.card, isWide && styles.cardWide, { opacity, transform: [{ scale }] }]}>
+            <Text style={[styles.eyebrow, isWide && styles.eyebrowWide]}>🎉 WINNER DRAWN</Text>
 
-            <View style={[styles.heroBall, { backgroundColor: ballColorFor(winner.number) }]}>
+            <View style={[styles.heroBall, isWide && styles.heroBallWide, { backgroundColor: ballColorFor(winner.number) }]}>
               <View style={styles.heroBadge}>
-                <Text style={styles.heroNumber}>#{winner.number}</Text>
+                <Text style={[styles.heroNumber, isWide && styles.heroNumberWide]}>#{winner.number}</Text>
               </View>
             </View>
 
-            <Text style={styles.name}>{winner.fullName}</Text>
+            <Text style={[styles.name, isWide && styles.nameWide]}>{winner.fullName}</Text>
 
             <View style={styles.metaGrid}>
               <View style={styles.metaCell}>
                 <Text style={styles.metaLabel}>AGE</Text>
-                <Text style={styles.metaValue}>{winner.age}</Text>
+                <Text style={[styles.metaValue, isWide && styles.metaValueWide]}>{winner.age}</Text>
               </View>
               <View style={styles.divider} />
               <View style={styles.metaCell}>
                 <Text style={styles.metaLabel}>TIME ADDED</Text>
-                <Text style={styles.metaValue}>{formatDateTime(winner.addedAt)}</Text>
+                <Text style={[styles.metaValue, isWide && styles.metaValueWide]}>{formatDateTime(winner.addedAt)}</Text>
               </View>
             </View>
 
@@ -170,12 +172,21 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     elevation: 14,
   },
+  cardWide: {
+    maxWidth: 760,
+    padding: 36,
+    gap: 18,
+  },
   eyebrow: {
     color: colors.gold,
     fontFamily: fonts.sans,
     fontSize: 12,
     fontWeight: '800',
     letterSpacing: 3,
+  },
+  eyebrowWide: {
+    fontSize: 15,
+    letterSpacing: 4,
   },
   heroBall: {
     width: 78,
@@ -186,6 +197,11 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.ivory,
     marginTop: 4,
+  },
+  heroBallWide: {
+    width: 104,
+    height: 104,
+    borderRadius: 52,
   },
   heroBadge: {
     backgroundColor: colors.ivory,
@@ -199,12 +215,21 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     fontSize: 18,
   },
+  heroNumberWide: {
+    fontSize: 24,
+  },
   name: {
     color: colors.ivory,
     fontFamily: fonts.serif,
     fontSize: 28,
+    fontWeight: '700',
     textAlign: 'center',
     letterSpacing: 0.6,
+  },
+  nameWide: {
+    fontSize: 52,
+    lineHeight: 60,
+    letterSpacing: 1,
   },
   metaGrid: {
     width: '100%',
@@ -222,6 +247,7 @@ const styles = StyleSheet.create({
   divider: { width: 1, height: 32, backgroundColor: 'rgba(107,101,94,0.45)' },
   metaLabel: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 10, fontWeight: '700', letterSpacing: 1.4 },
   metaValue: { color: colors.ivory, fontFamily: fonts.sans, fontSize: 13, fontWeight: '600', textAlign: 'center' },
+  metaValueWide: { fontSize: 16 },
   note: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 12, textAlign: 'center' },
   actions: { width: '100%', gap: 10, marginTop: 4 },
   fullBtn: { width: '100%' },
