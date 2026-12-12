@@ -116,7 +116,7 @@ export function WinnerRevealCard({ winner, remainingCount, onSpinAgain, onViewWi
               </View>
             </View>
 
-            <Text style={[styles.name, isWide && styles.nameWide]}>{winner.fullName}</Text>
+            <Text style={[styles.name, isWide && styles.nameWide]}>{winner.fullName.toUpperCase()}</Text>
 
             <View style={styles.metaGrid}>
               <View style={styles.metaCell}>
@@ -221,15 +221,15 @@ const styles = StyleSheet.create({
   name: {
     color: colors.ivory,
     fontFamily: fonts.serif,
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: '700',
     textAlign: 'center',
-    letterSpacing: 0.6,
+    letterSpacing: 1,
   },
   nameWide: {
-    fontSize: 52,
-    lineHeight: 60,
-    letterSpacing: 1,
+    fontSize: 58,
+    lineHeight: 66,
+    letterSpacing: 1.5,
   },
   metaGrid: {
     width: '100%',
