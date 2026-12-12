@@ -147,11 +147,29 @@ export function WinnerRevealCard({ winner, remainingCount, onSpinAgain, onViewWi
 
             <View style={styles.actions}>
               {remainingCount > 0 ? (
-                <ThemedButton label="Spin Again" variant="gold" onPress={onSpinAgain} style={styles.fullBtn} />
+                <ThemedButton
+                  label="Spin Again"
+                  variant="gold"
+                  size={isWide ? 'lg' : 'md'}
+                  onPress={onSpinAgain}
+                  style={styles.fullBtn}
+                />
               ) : null}
               <View style={styles.rowBtns}>
-                <ThemedButton label="🏆 Winners" variant="primary" size="sm" onPress={onViewWinners} style={{ flex: 1 }} />
-                <ThemedButton label="Close" variant="secondary" size="sm" onPress={onClose} style={{ flex: 1 }} />
+                <ThemedButton
+                  label="🏆 Winners"
+                  variant="primary"
+                  size={isWide ? 'md' : 'sm'}
+                  onPress={onViewWinners}
+                  style={{ flex: 1 }}
+                />
+                <ThemedButton
+                  label="Close"
+                  variant="secondary"
+                  size={isWide ? 'md' : 'sm'}
+                  onPress={onClose}
+                  style={{ flex: 1 }}
+                />
               </View>
             </View>
           </Animated.View>
