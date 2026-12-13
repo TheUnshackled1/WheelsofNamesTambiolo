@@ -132,19 +132,19 @@ export default function DrawScreen() {
           </View>
 
           <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 18 }]}>
-            <View style={styles.spinRow}>
+            <View style={[styles.spinRow, isSidebar && styles.spinRowWide]}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={muted ? 'Unmute sound' : 'Mute sound'}
                 onPress={toggleMute}
-                style={styles.muteBtn}
+                style={[styles.muteBtn, isSidebar && styles.muteBtnWide]}
               >
-                <Text style={styles.muteText}>{muted ? '🔇' : '🔊'}</Text>
+                <Text style={[styles.muteText, isSidebar && { fontSize: 22 }]}>{muted ? '🔇' : '🔊'}</Text>
               </Pressable>
 
               <View style={styles.dropdownWrap}>
                 {dropdownOpen ? (
-                  <View style={styles.dropdownMenu}>
+                  <View style={[styles.dropdownMenu, isSidebar && { bottom: 66 }]}>
                     {([1, 2, 3, 4, 5, 10] as const).map((sec) => {
                       const active = spinDuration === sec;
                       return (
@@ -156,7 +156,7 @@ export default function DrawScreen() {
                           }}
                           style={[styles.dropdownItem, active && styles.dropdownItemActive]}
                         >
-                          <Text style={[styles.dropdownItemText, active && styles.dropdownItemTextActive]}>{sec}s</Text>
+                          <Text style={[styles.dropdownItemText, isSidebar && { fontSize: 16 }, active && styles.dropdownItemTextActive]}>{sec}s</Text>
                         </Pressable>
                       );
                     })}
@@ -167,19 +167,19 @@ export default function DrawScreen() {
                   accessibilityLabel="Select spin duration"
                   disabled={isBusy}
                   onPress={() => setDropdownOpen((o) => !o)}
-                  style={[styles.dropdownBtn, isBusy && { opacity: 0.45 }]}
+                  style={[styles.dropdownBtn, isSidebar && styles.dropdownBtnWide, isBusy && { opacity: 0.45 }]}
                 >
-                  <Text style={styles.dropdownText}>{spinDuration}s ▾</Text>
+                  <Text style={[styles.dropdownText, isSidebar && { fontSize: 18 }]}>{spinDuration}s ▾</Text>
                 </Pressable>
               </View>
 
               <ThemedButton
                 label="SPIN ONLY"
                 variant="secondary"
-                size="md"
+                size={isSidebar ? 'lg' : 'md'}
                 disabled={!canSpin}
                 onPress={onShakePress}
-                style={styles.shakeBtn}
+                style={[styles.shakeBtn, isSidebar && styles.shakeBtnWide]}
               />
 
               <ThemedButton
@@ -189,7 +189,7 @@ export default function DrawScreen() {
                 disabled={!canSpin}
                 loading={isBusy}
                 onPress={onSpinPress}
-                style={styles.spinBtn}
+                style={[styles.spinBtn, isSidebar && styles.spinBtnWide]}
               />
             </View>
           </View>
@@ -271,9 +271,16 @@ const styles = StyleSheet.create({
     gap: 10,
     zIndex: 20,
   },
+  spinRowWide: {
+    gap: 14,
+  },
   shakeBtn: {
     paddingVertical: 15,
     paddingHorizontal: 18,
+  },
+  shakeBtnWide: {
+    paddingVertical: 18,
+    paddingHorizontal: 26,
   },
   dropdownWrap: {
     position: 'relative',
@@ -288,6 +295,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  muteBtnWide: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+  },
   muteText: {
     fontSize: 18,
   },
@@ -301,6 +313,11 @@ const styles = StyleSheet.create({
     minWidth: 78,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  dropdownBtnWide: {
+    paddingHorizontal: 22,
+    paddingVertical: 18,
+    minWidth: 98,
   },
   dropdownText: {
     color: colors.gold,
@@ -338,5 +355,9 @@ const styles = StyleSheet.create({
   },
   spinBtn: {
     minWidth: 190,
+  },
+  spinBtnWide: {
+    minWidth: 250,
+    paddingVertical: 18,
   },
 });

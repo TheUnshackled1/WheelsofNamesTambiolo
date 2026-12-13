@@ -17,6 +17,7 @@ const ordinal = (n: number) => {
 export function WinnersModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { width } = useWindowDimensions();
   const narrow = width < 520;
+  const isWide = width >= 768;
 
   const winners = useRaffleStore((s) => s.winners);
   const restoreWinner = useRaffleStore((s) => s.restoreWinner);
@@ -62,17 +63,22 @@ export function WinnersModal({ visible, onClose }: { visible: boolean; onClose: 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <Animated.View style={[styles.sheet, { opacity, transform: [{ scale }] }]}>
+        <Animated.View style={[styles.sheet, isWide && styles.sheetWide, { opacity, transform: [{ scale }] }]}>
           {/* Pinned Header */}
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.title}>🏆 Winners</Text>
-              <Text style={styles.subtitle}>
+              <Text style={[styles.title, isWide && styles.titleWide]}>🏆 WINNERS</Text>
+              <Text style={[styles.subtitle, isWide && styles.subtitleWide]}>
                 {winners.length} drawn from the tambiolo
               </Text>
             </View>
-            <Pressable onPress={onClose} accessibilityLabel="Close winners" style={styles.close} hitSlop={8}>
-              <Text style={styles.closeText}>✕</Text>
+            <Pressable
+              onPress={onClose}
+              accessibilityLabel="Close winners"
+              style={[styles.close, isWide && styles.closeWide]}
+              hitSlop={8}
+            >
+              <Text style={[styles.closeText, isWide && { fontSize: 18 }]}>✕</Text>
             </Pressable>
           </View>
 
@@ -92,29 +98,29 @@ export function WinnersModal({ visible, onClose }: { visible: boolean; onClose: 
               <Text style={styles.empty}>No matching winners found.</Text>
             ) : (
               paged.map((w) => (
-                <View key={w.winnerId} style={[styles.item, narrow && styles.itemNarrow]}>
+                <View key={w.winnerId} style={[styles.item, narrow && styles.itemNarrow, isWide && styles.itemWide]}>
                   <View style={styles.itemMain}>
-                    <View style={styles.rank}>
-                      <Text style={styles.rankText}>{ordinal(w.rank)}</Text>
+                    <View style={[styles.rank, isWide && styles.rankWide]}>
+                      <Text style={[styles.rankText, isWide && styles.rankTextWide]}>{ordinal(w.rank)}</Text>
                     </View>
-                    <View style={[styles.ball, { backgroundColor: ballColorFor(w.number) }]}>
-                      <Text style={styles.ballText}>{w.number}</Text>
+                    <View style={[styles.ball, isWide && styles.ballWide, { backgroundColor: ballColorFor(w.number) }]}>
+                      <Text style={[styles.ballText, isWide && styles.ballTextWide]}>{w.number}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.name}>{w.fullName}</Text>
-                      <Text style={styles.meta}>
+                      <Text style={[styles.name, isWide && styles.nameWide]}>{w.fullName.toUpperCase()}</Text>
+                      <Text style={[styles.meta, isWide && styles.metaWide]}>
                         Age {w.age} · Drawn {formatDateTime(w.drawnAt)}
                       </Text>
-                      <Text style={styles.metaSub}>Added {formatDateTime(w.addedAt)}</Text>
+                      <Text style={[styles.metaSub, isWide && styles.metaSubWide]}>Added {formatDateTime(w.addedAt)}</Text>
                     </View>
                   </View>
 
                   <Pressable
                     onPress={() => restoreWinner(w.winnerId)}
-                    style={[styles.restore, narrow && styles.restoreNarrow]}
+                    style={[styles.restore, narrow && styles.restoreNarrow, isWide && styles.restoreWide]}
                     accessibilityLabel={`Return ${w.fullName} to the drum`}
                   >
-                    <Text style={styles.restoreText}>↺ Return</Text>
+                    <Text style={[styles.restoreText, isWide && styles.restoreTextWide]}>↺ Return</Text>
                   </Pressable>
                 </View>
               ))
@@ -137,11 +143,16 @@ export function WinnersModal({ visible, onClose }: { visible: boolean; onClose: 
           ) : (
             <View style={styles.footer}>
               {winners.length > 0 ? (
-                <ThemedButton label="Clear history" variant="danger" size="sm" onPress={() => setConfirmClear(true)} />
+                <ThemedButton
+                  label="Clear history"
+                  variant="danger"
+                  size={isWide ? 'md' : 'sm'}
+                  onPress={() => setConfirmClear(true)}
+                />
               ) : (
                 <View />
               )}
-              <ThemedButton label="Close" variant="secondary" size="sm" onPress={onClose} />
+              <ThemedButton label="Close" variant="secondary" size={isWide ? 'md' : 'sm'} onPress={onClose} />
             </View>
           )}
         </Animated.View>
@@ -170,6 +181,12 @@ const styles = StyleSheet.create({
     gap: 12,
     overflow: 'hidden',
   },
+  sheetWide: {
+    maxWidth: 980,
+    maxHeight: '92%',
+    padding: 28,
+    gap: 16,
+  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -177,7 +194,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   title: { color: colors.gold, fontFamily: fonts.serif, fontSize: 24, letterSpacing: 1 },
+  titleWide: { fontSize: 32, letterSpacing: 2 },
   subtitle: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 13, marginTop: 2 },
+  subtitleWide: { fontSize: 16 },
   close: {
     width: 34,
     height: 34,
@@ -185,6 +204,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.bgElevated,
+  },
+  closeWide: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
   },
   closeText: { color: colors.ivory, fontSize: 14, fontWeight: '700' },
   list: {
@@ -218,14 +242,20 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     gap: 10,
   },
+  itemWide: {
+    padding: 16,
+    gap: 14,
+  },
   itemMain: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   rank: { minWidth: 36, alignItems: 'center' },
+  rankWide: { minWidth: 52 },
   rankText: { color: colors.gold, fontFamily: fonts.serif, fontSize: 15, fontWeight: '700' },
+  rankTextWide: { fontSize: 20 },
   ball: {
     width: 34,
     height: 34,
@@ -235,10 +265,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(0,0,0,0.2)',
   },
+  ballWide: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+  },
   ballText: { color: colors.bgDeep, fontWeight: '800', fontSize: 13, fontFamily: fonts.sans },
+  ballTextWide: { fontSize: 17 },
   name: { color: colors.ivory, fontFamily: fonts.sans, fontWeight: '700', fontSize: 15 },
+  nameWide: { fontSize: 22, letterSpacing: 0.5 },
   meta: { color: colors.smokeLight, fontFamily: fonts.sans, fontSize: 12, marginTop: 2 },
+  metaWide: { fontSize: 14, marginTop: 3 },
   metaSub: { color: colors.smoke, fontFamily: fonts.sans, fontSize: 11, marginTop: 1 },
+  metaSubWide: { fontSize: 13, marginTop: 2 },
   restore: {
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -247,10 +286,15 @@ const styles = StyleSheet.create({
     borderColor: colors.smoke,
     alignSelf: 'center',
   },
+  restoreWide: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
   restoreNarrow: {
     alignSelf: 'flex-end',
   },
   restoreText: { color: colors.amber, fontFamily: fonts.sans, fontSize: 12, fontWeight: '700' },
+  restoreTextWide: { fontSize: 14 },
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
