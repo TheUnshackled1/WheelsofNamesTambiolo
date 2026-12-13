@@ -9,6 +9,7 @@ import { ThemedButton } from '@/components/ThemedButton';
 import { WinnerRevealCard } from '@/components/WinnerRevealCard';
 import { WinnersModal } from '@/components/WinnersModal';
 import { pickWinner } from '@/lib/secureRandom';
+import { isMuted, playWinnerFanfare, setMuted, unlockAudio } from '@/lib/sound';
 import { useRaffleStore } from '@/store/useRaffleStore';
 import { colors, fonts, radius } from '@/theme/colors';
 import { TambioloScene } from '@/three/TambioloScene';
@@ -28,12 +29,21 @@ export default function DrawScreen() {
   const [showWinners, setShowWinners] = useState(false);
   const [spinDuration, setSpinDuration] = useState<SpinDuration>(3);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [muted, setMutedState] = useState(() => isMuted());
+
+  const toggleMute = useCallback(() => {
+    const next = !muted;
+    setMuted(next);
+    setMutedState(next);
+    if (!next) unlockAudio();
+  }, [muted]);
 
   const participantsRef = useRef(participants);
   participantsRef.current = participants;
 
   const handleReveal = useCallback(
     async (winnerId: string) => {
+      playWinnerFanfare();
       if (Platform.OS !== 'web') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       }
@@ -58,6 +68,7 @@ export default function DrawScreen() {
 
   const onSpinPress = useCallback(() => {
     if (participants.length === 0 || isBusy) return;
+    unlockAudio();
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     }
@@ -69,6 +80,7 @@ export default function DrawScreen() {
 
   const onShakePress = useCallback(() => {
     if (participants.length === 0 || isBusy) return;
+    unlockAudio();
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
@@ -88,6 +100,7 @@ export default function DrawScreen() {
     setHeroBall(null);
     resetToIdle();
     if (pool.length === 0) return;
+    unlockAudio();
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     }
@@ -120,6 +133,15 @@ export default function DrawScreen() {
 
           <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 18 }]}>
             <View style={styles.spinRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={muted ? 'Unmute sound' : 'Mute sound'}
+                onPress={toggleMute}
+                style={styles.muteBtn}
+              >
+                <Text style={styles.muteText}>{muted ? '🔇' : '🔊'}</Text>
+              </Pressable>
+
               <View style={styles.dropdownWrap}>
                 {dropdownOpen ? (
                   <View style={styles.dropdownMenu}>
@@ -255,6 +277,19 @@ const styles = StyleSheet.create({
   },
   dropdownWrap: {
     position: 'relative',
+  },
+  muteBtn: {
+    backgroundColor: colors.bgElevated,
+    borderColor: 'rgba(232,149,74,0.45)',
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  muteText: {
+    fontSize: 18,
   },
   dropdownBtn: {
     backgroundColor: colors.bgElevated,

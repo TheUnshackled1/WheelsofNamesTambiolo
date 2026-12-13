@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { ballRadiusFor, defaultDrumConfig, stepDrum, syncBodies, type Body } from '@/lib/drumPhysics';
+import { playBallClack, playDoorLatch } from '@/lib/sound';
 import { easeOutBack } from '@/lib/spinMath';
 import { colors } from '@/theme/colors';
 import type { Participant } from '@/types';
@@ -29,6 +30,8 @@ function SceneInner({ participants, heroBall, stepSpin, orbitRef }: SceneInnerPr
   const accumRef = useRef(0);
   const settleTimerRef = useRef(2.0);
   const wasSpinningRef = useRef(false);
+  const lastPhaseRef = useRef<SpinPhase>('idle');
+  const lastSoundAngleRef = useRef(0);
   const ejectOriginRef = useRef<{ id: string; x: number; y: number; z: number } | null>(null);
 
   const ballRadius = useMemo(() => ballRadiusFor(participants.length), [participants.length]);
@@ -83,6 +86,22 @@ function SceneInner({ participants, heroBall, stepSpin, orbitRef }: SceneInnerPr
     if (doorGroupRef.current) {
       doorGroupRef.current.rotation.x = spin.doorOpen * 1.45;
     }
+
+    // Sound synced to drum rotation & door latch
+    if (spin.phase === 'spinning' && !wasSpinningRef.current) {
+      lastSoundAngleRef.current = spin.drumAngle;
+    }
+    if (spin.phase === 'spinning' || spin.phase === 'stopping') {
+      const stepRad = Math.max(0.28, 0.72 - Math.min(participants.length, 20) * 0.02);
+      if (Math.abs(spin.drumAngle - lastSoundAngleRef.current) >= stepRad) {
+        lastSoundAngleRef.current = spin.drumAngle;
+        playBallClack(Math.min(1, spin.omega / 6.8));
+      }
+    }
+    if (spin.phase === 'ejecting' && lastPhaseRef.current !== 'ejecting') {
+      playDoorLatch();
+    }
+    lastPhaseRef.current = spin.phase;
 
     // Physics stepping
     const isSpinning = spin.phase === 'spinning' || spin.phase === 'stopping';
