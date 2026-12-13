@@ -119,18 +119,6 @@ export default function DrawScreen() {
           </View>
 
           <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 18 }]}>
-            <View style={styles.statusPill}>
-              <Text style={styles.statusText}>
-                {phase === 'spinning'
-                  ? 'Spinning the tambiolo...'
-                  : phase === 'stopping'
-                    ? 'Slowing down...'
-                    : phase === 'ejecting'
-                      ? 'Drawing the winning ball...'
-                      : `${participants.length} ball${participants.length === 1 ? '' : 's'} inside`}
-              </Text>
-            </View>
-
             <View style={styles.spinRow}>
               <View style={styles.dropdownWrap}>
                 {dropdownOpen ? (
@@ -252,19 +240,6 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     alignItems: 'center',
     gap: 12,
-  },
-  statusPill: {
-    backgroundColor: 'rgba(30, 26, 23, 0.72)',
-    borderColor: 'rgba(232, 149, 74, 0.25)',
-    borderWidth: 1,
-    borderRadius: radius.pill,
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-  },
-  statusText: {
-    color: colors.smokeLight,
-    fontFamily: fonts.sans,
-    fontSize: 13,
   },
   spinRow: {
     flexDirection: 'row',
